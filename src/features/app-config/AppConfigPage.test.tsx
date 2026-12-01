@@ -8,6 +8,7 @@ const saved: AppConfig = {
   lesson_interstitial_every: 1,
   lesson_native_ad_every: 3,
   story_native_ad_every: 3,
+  topic_banner_every: 8,
   day_story_banner: 1,
   question_interstitial_every: 2,
   free_can_answer: 0,

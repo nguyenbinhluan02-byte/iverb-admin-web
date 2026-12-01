@@ -41,6 +41,8 @@ describe('appConfigModel', () => {
     expect((field('story_native_ad_every') as NumberField).note(3)).toBe(
       'Ad card after every 3 questions',
     )
+    expect((field('topic_banner_every') as NumberField).note(8)).toBe('Banner after every 8 steps')
+    expect((field('topic_banner_every') as NumberField).note(0)).toBe('Off · no banners')
     expect((field('free_can_answer') as ToggleField).note(false)).toBe(
       'Off · premium and trial only',
     )
