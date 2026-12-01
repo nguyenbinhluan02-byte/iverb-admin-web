@@ -4,7 +4,7 @@ import { accessSummary, blankWord, exampleError, lessonPayload, monogram, runPoo
 
 const row = (over: Partial<TopicRow>): TopicRow => ({
   id: 1, slug: 'food', title: 'Food', description: null, emoji: null, color: null, cover_url: null,
-  category: null, status: 'published', position: 0, lessons: 6, free_lessons: 1, words: 48, images: 16, locales_done: 1,
+  category: null, level: null, status: 'published', position: 0, lessons: 6, free_lessons: 1, words: 48, images: 16, locales_done: 1,
   ...over,
 })
 
