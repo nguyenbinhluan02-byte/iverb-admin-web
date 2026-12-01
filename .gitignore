@@ -31,3 +31,6 @@ dist-ssr
 # Firebase
 .firebase/
 firebase-debug.log
+
+# Local screenshots / references, not part of the app
+store/
