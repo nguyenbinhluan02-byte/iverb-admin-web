@@ -23,6 +23,10 @@ export type Database = {
       admin_clear_week: { Args: { p_week_start: string }; Returns: Json }
       admin_delete_lesson: { Args: { p_id: number }; Returns: Json }
       admin_delete_reply: { Args: { p_reply_id: number }; Returns: Json }
+      admin_delete_topic_lesson: {
+        Args: { p_lesson_id: number }
+        Returns: Json
+      }
       admin_dismiss_reports: {
         Args: { p_target_id: number; p_target_type: string }
         Returns: Json
@@ -57,7 +61,6 @@ export type Database = {
         Returns: Json
       }
       admin_list_pushes: { Args: { p_limit?: number }; Returns: Json }
-      admin_push_audience: { Args: { p_audience?: Json }; Returns: Json }
       admin_list_questions: { Args: never; Returns: Json }
       admin_list_users: {
         Args: {
@@ -76,7 +79,17 @@ export type Database = {
         Args: { p_lesson_id: number; p_locale: string }
         Returns: Json
       }
+      admin_move_topic: {
+        Args: { p_position: number; p_topic_id: number }
+        Returns: Json
+      }
+      admin_move_topic_lesson: {
+        Args: { p_lesson_id: number; p_position: number }
+        Returns: Json
+      }
       admin_move_week: { Args: { p_from: string; p_to: string }; Returns: Json }
+      admin_push_audience: { Args: { p_audience?: Json }; Returns: Json }
+      admin_push_tokens: { Args: { p_id: number }; Returns: string[] }
       admin_question_history: { Args: { p_question_id: number }; Returns: Json }
       admin_remove_explanation: { Args: { p_answer_id: number }; Returns: Json }
       admin_replies_page: {
@@ -99,6 +112,21 @@ export type Database = {
           p_prompt: string
           p_publish: boolean
           p_type: string
+        }
+        Returns: Json
+      }
+      admin_save_topic: { Args: { p_topic: Json }; Returns: Json }
+      admin_save_topic_lesson: {
+        Args: { p_lesson: Json; p_topic_id: number }
+        Returns: Json
+      }
+      admin_save_topic_word_translation: {
+        Args: {
+          p_example?: string
+          p_example2?: string
+          p_locale: string
+          p_meaning: string
+          p_vocab_item_id: number
         }
         Returns: Json
       }
@@ -150,6 +178,20 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_word_image: {
+        Args: { p_image_url: string; p_vocab_item_id: number }
+        Returns: Json
+      }
+      admin_topic: { Args: { p_topic_id: number }; Returns: Json }
+      admin_topic_word_translations: {
+        Args: { p_vocab_item_id: number }
+        Returns: Json
+      }
+      admin_topic_words_without_image: {
+        Args: { p_lesson_id?: number; p_topic_id?: number }
+        Returns: Json
+      }
+      admin_topics: { Args: never; Returns: Json }
       admin_week_dashboard: { Args: { p_week_start?: string }; Returns: Json }
       admin_weeks_needing_work: { Args: never; Returns: Json }
       apply_ai_moderation: {
@@ -174,15 +216,23 @@ export type Database = {
         Args: { p_grant?: boolean; p_transactions: Json; p_user_id: string }
         Returns: Json
       }
+      claim_reply_push: { Args: { p_reply_id: number }; Returns: Json }
       create_reply: {
         Args: { p_answer_id: number; p_text: string }
         Returns: Json
       }
+      daily_push_lesson: { Args: { p_week_start: string }; Returns: Json }
       daily_push_question: { Args: never; Returns: Json }
       delete_account: { Args: never; Returns: Json }
       delete_reply: { Args: { p_reply_id: number }; Returns: Json }
+      drop_push_tokens: { Args: { p_tokens: string[] }; Returns: undefined }
       finish_push: {
-        Args: { p_error?: string; p_id: number }
+        Args: {
+          p_error?: string
+          p_failed?: number
+          p_id: number
+          p_sent?: number
+        }
         Returns: undefined
       }
       get_answer_replies: {
@@ -192,16 +242,44 @@ export type Database = {
       get_app_config: { Args: never; Returns: Json }
       get_apple_refresh_token: { Args: { p_user_id: string }; Returns: string }
       get_community_answers: {
-        Args: { p_cursor?: Json; p_limit?: number; p_question_id: number }
+        Args: {
+          p_cursor?: Json
+          p_focus_answer_id?: number
+          p_limit?: number
+          p_question_id: number
+        }
         Returns: Json
       }
       get_daily_question: { Args: { p_day?: string }; Returns: Json }
       get_day_question: { Args: { p_date: string }; Returns: Json }
+      get_lesson: {
+        Args: { p_lesson_id: number; p_locale?: string }
+        Returns: Json
+      }
       get_me: { Args: never; Returns: Json }
+      get_question: { Args: { p_question_id: number }; Returns: Json }
+      get_saved: { Args: { p_kind: string; p_locale?: string }; Returns: Json }
+      get_saved_ids: { Args: never; Returns: Json }
+      get_topic: { Args: { p_topic_id: number }; Returns: Json }
+      get_topic_lesson: {
+        Args: { p_lesson_id: number; p_locale?: string }
+        Returns: Json
+      }
+      get_topic_words: {
+        Args: { p_locale?: string; p_topic_id: number }
+        Returns: Json
+      }
+      get_topics: { Args: never; Returns: Json }
       get_week: { Args: { p_locale?: string; p_which?: string }; Returns: Json }
       is_admin_user: { Args: { p_user: string }; Returns: boolean }
       log_admin_push: {
-        Args: { p_body: string; p_title: string; p_user: string }
+        Args: {
+          p_audience?: Json
+          p_body: string
+          p_image_url?: string
+          p_title: string
+          p_user: string
+        }
         Returns: number
       }
       mark_answer_trial_seen: { Args: never; Returns: Json }
@@ -231,6 +309,10 @@ export type Database = {
         }
         Returns: Json
       }
+      save_item: {
+        Args: { p_kind: string; p_ref_id: number; p_source?: string }
+        Returns: undefined
+      }
       save_lesson_progress: {
         Args: {
           p_card_ids: number[]
@@ -239,6 +321,18 @@ export type Database = {
         }
         Returns: Json
       }
+      save_topic_progress: {
+        Args: {
+          p_accuracy?: number
+          p_completed?: boolean
+          p_lesson_id: number
+          p_step: number
+          p_total: number
+          p_words?: Json
+        }
+        Returns: Json
+      }
+      set_push_prefs: { Args: { p_replies: boolean }; Returns: Json }
       submit_answer: {
         Args: {
           p_explanation?: string
@@ -261,6 +355,16 @@ export type Database = {
         Args: { p_card_id: number; p_content: Json; p_locale: string }
         Returns: Json
       }
+      translate_save_topic_word: {
+        Args: {
+          p_example: string
+          p_example2: string
+          p_locale: string
+          p_meaning: string
+          p_vocab_item_id: number
+        }
+        Returns: Json
+      }
       translate_save_word: {
         Args: {
           p_example: string
@@ -270,7 +374,20 @@ export type Database = {
         }
         Returns: Json
       }
+      translate_topic_jobs: {
+        Args: {
+          p_force?: boolean
+          p_lesson_id: number
+          p_locales?: string[]
+          p_topic_id?: number
+        }
+        Returns: Json
+      }
       unregister_push_token: { Args: { p_token: string }; Returns: Json }
+      unsave_item: {
+        Args: { p_kind: string; p_ref_id: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
