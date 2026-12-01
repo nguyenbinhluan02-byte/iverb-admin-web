@@ -7,6 +7,10 @@ import { generateWordImage, speakWord } from './lessons'
 
 export type TopicStatus = 'draft' | 'published' | 'archived'
 
+/** CEFR level of a topic (backend TASK-081). */
+export type TopicLevel = 'A1' | 'A2' | 'B1' | 'B2'
+export const TOPIC_LEVELS: TopicLevel[] = ['A1', 'A2', 'B1', 'B2']
+
 export interface TopicRow {
   id: number
   slug: string
@@ -17,6 +21,8 @@ export interface TopicRow {
   /** PNG icon. */
   cover_url: string | null
   category: string | null
+  /** CEFR level (TASK-081). Not shown in the app yet. */
+  level: TopicLevel | null
   status: TopicStatus
   position: number
   lessons: number
@@ -65,6 +71,8 @@ export interface TopicDetail {
   color: string | null
   cover_url: string | null
   category: string | null
+  /** CEFR level (TASK-081). Not shown in the app yet. */
+  level: TopicLevel | null
   status: TopicStatus
   position: number
   lessons: (TopicLesson & { id: number; position: number })[]
@@ -127,7 +135,7 @@ function useTopicMutation<V>(fn: (v: V) => Promise<TopicDetail>) {
 }
 
 export type SaveTopicPayload = Partial<
-  Pick<TopicDetail, 'id' | 'title' | 'description' | 'emoji' | 'color' | 'cover_url' | 'category' | 'status'>
+  Pick<TopicDetail, 'id' | 'title' | 'description' | 'emoji' | 'color' | 'cover_url' | 'category' | 'level' | 'status'>
 > & { title: string }
 
 export const useSaveTopic = () =>

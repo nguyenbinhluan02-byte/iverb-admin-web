@@ -10,8 +10,10 @@ import {
   useSaveLesson,
   useSaveTopic,
   useTopic,
+  TOPIC_LEVELS,
   type TopicDetail,
   type TopicLesson,
+  type TopicLevel,
   type TopicStatus,
   type TopicWord,
 } from '@/services/topics'
@@ -27,10 +29,10 @@ import { WordDrawer } from './WordDrawer'
 const inputCls = 'w-full rounded-[10px] border border-line-strong bg-card px-3 py-2.5 text-sm text-ink'
 const label = 'text-xs font-bold text-muted'
 
-type TopicDraft = Pick<TopicDetail, 'title' | 'description' | 'category' | 'color' | 'cover_url' | 'status' | 'emoji'>
+type TopicDraft = Pick<TopicDetail, 'title' | 'description' | 'category' | 'level' | 'color' | 'cover_url' | 'status' | 'emoji'>
 
 const draftOf = (t: TopicDetail): TopicDraft => ({
-  title: t.title, description: t.description, category: t.category, color: t.color, cover_url: t.cover_url, status: t.status, emoji: t.emoji,
+  title: t.title, description: t.description, category: t.category, level: t.level, color: t.color, cover_url: t.cover_url, status: t.status, emoji: t.emoji,
 })
 
 export function TopicEditorPage() {
@@ -176,6 +178,11 @@ export function TopicEditorPage() {
           <input className={`${inputCls} bg-page font-mono text-muted`} value={topic.slug} readOnly /></label>
         <label className="flex flex-col gap-1.5"><span className={label}>Category · filter chip in the app</span>
           <input className={inputCls} value={draft.category ?? ''} maxLength={30} onChange={(e) => set({ category: e.target.value || null })} /></label>
+        <label className="flex flex-col gap-1.5"><span className={label}>Level · CEFR, not shown in the app yet</span>
+          <select className={inputCls} value={draft.level ?? ''} onChange={(e) => set({ level: (e.target.value || null) as TopicLevel | null })}>
+            <option value="">Not set</option>
+            {TOPIC_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select></label>
         <label className="col-span-full flex flex-col gap-1.5"><span className={label}>Description · ≤ 200</span>
           <input className={inputCls} value={draft.description ?? ''} maxLength={200} onChange={(e) => set({ description: e.target.value || null })} /></label>
         <div className="flex flex-col gap-1.5"><span className={label}>Icon · PNG</span>

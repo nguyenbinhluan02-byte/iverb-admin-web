@@ -52,3 +52,4 @@ Mẫu: [`_TEMPLATE.md`](./_TEMPLATE.md). Mỗi task có phần FE (repo này) v�
 | [TASK-046](./TASK-046-update-notes.md) | App config: "What's new in the latest version" (`latest_version_notes`, ≤ 5 dòng × 80 ký tự) | done |
 | [TASK-047](./TASK-047-topics-admin.md) | 3.3.0 Topics: danh sách, sửa chủ đề / bài / từ, icon PNG + AI, khoá theo bài, ảnh / dịch hàng loạt | done |
 | [TASK-048](./TASK-048-topic-banner-config.md) | App config: `topic_banner_every` (banner giữa các bước Topics) | done |
+| [TASK-049](./TASK-049-topic-level.md) | Topics: chọn level CEFR cho chủ đề (BE TASK-081) | done |

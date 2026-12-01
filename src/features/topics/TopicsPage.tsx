@@ -98,7 +98,7 @@ export function TopicsPage() {
                 <TopicIcon url={t.cover_url} title={t.title} color={t.color} size={40} />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm font-extrabold">{t.title}</span>
-                  <span className="truncate text-xs text-muted">{t.category ?? 'No category'} · {t.slug}</span>
+                  <span className="truncate text-xs text-muted">{t.level ? `${t.level} · ` : ''}{t.category ?? 'No category'} · {t.slug}</span>
                 </span>
               </span>
               <span className="flex flex-col">
