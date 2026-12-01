@@ -1,6 +1,6 @@
 # TASK-047: Topics — màn admin (3.3.0)
 
-- **Status:** in-progress
+- **Status:** done
 - **Created:** 2026-12-01
 - **Branch:** feat/topics-admin → `release/v3.3.0`
 - **BE:** iverb-supabase TASK-078 (PR #103)
@@ -24,7 +24,7 @@ Quản lý tab Topics của app: danh sách chủ đề, sửa chủ đề / bà
 - [x] services/topics.ts, model + test
 - [x] Danh sách, sửa chủ đề, ngăn sửa từ, hộp AI / hàng loạt
 - [x] `yarn build`, `yarn lint` (không lỗi), `yarn test` 139/139
-- [ ] Chạy thử với Dev sau khi deploy BE TASK-078; `yarn sync:types`
+- [x] Deploy BE TASK-078 lên Dev, `yarn sync:types`; user xem trên localhost:5173 (2026-12-01)
 
 ## File dự kiến thay đổi
 - `src/services/topics.ts`, `src/features/topics/*`, `src/App.tsx`, `src/components/Sidebar.tsx`

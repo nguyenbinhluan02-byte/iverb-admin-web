@@ -50,4 +50,4 @@ Mẫu: [`_TEMPLATE.md`](./_TEMPLATE.md). Mỗi task có phần FE (repo này) v�
 | [TASK-044](./TASK-044-reply-push-window.md) | App config: "Reply push window" (`reply_push_window_minutes`) | done |
 | [TASK-045](./TASK-045-app-versions.md) | App config: nhóm "App versions" (`latest_version`, `min_supported_version`) cho nhắc / bắt buộc cập nhật | done |
 | [TASK-046](./TASK-046-update-notes.md) | App config: "What's new in the latest version" (`latest_version_notes`, ≤ 5 dòng × 80 ký tự) | done |
-| [TASK-047](./TASK-047-topics-admin.md) | 3.3.0 Topics: danh sách, sửa chủ đề / bài / từ, icon PNG + AI, khoá theo bài, ảnh / dịch hàng loạt | in-progress |
+| [TASK-047](./TASK-047-topics-admin.md) | 3.3.0 Topics: danh sách, sửa chủ đề / bài / từ, icon PNG + AI, khoá theo bài, ảnh / dịch hàng loạt | done |
