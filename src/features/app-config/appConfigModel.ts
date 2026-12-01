@@ -122,6 +122,21 @@ export const GROUPS: ConfigGroup[] = [
               : `Ad card after every ${n} questions`,
       },
       {
+        kind: 'number',
+        key: 'topic_banner_every',
+        label: 'Inside Topics lessons',
+        help: 'A banner (300×250) between the steps of a Topics lesson. Banner only, no native ads.',
+        min: 0,
+        max: 50,
+        unit: plural('step', 'steps'),
+        note: (n) =>
+          n === 0
+            ? 'Off · no banners'
+            : n === 1
+              ? 'Banner after every step'
+              : `Banner after every ${n} steps`,
+      },
+      {
         kind: 'toggle',
         key: 'day_story_banner',
         label: 'Banner in past-day story',

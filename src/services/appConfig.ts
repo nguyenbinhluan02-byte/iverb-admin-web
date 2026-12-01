@@ -7,6 +7,8 @@ export interface AppConfig {
   lesson_interstitial_every: number
   lesson_native_ad_every: number
   story_native_ad_every: number
+  // banner between Topics lesson steps (BE TASK-079), 0 = off
+  topic_banner_every: number
   day_story_banner: number
   question_interstitial_every: number
   free_can_answer: number
