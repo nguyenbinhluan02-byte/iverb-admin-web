@@ -2,6 +2,7 @@ import {
   Bell,
   BookOpen,
   BookOpenText,
+  BookA,
   CalendarDays,
   CirclePlus,
   Inbox,
@@ -16,6 +17,7 @@ import { NavLink } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { useAppConfigDirty } from '@/features/app-config/draftStore'
 import { useToday } from '@/services/today'
+import { useTopics } from '@/services/topics'
 import { useWeeksNeedingWork } from '@/services/weeks'
 import { Avatar } from './Avatar'
 
@@ -23,7 +25,9 @@ import { Avatar } from './Avatar'
 const NAV: { to: string; label: string; icon: LucideIcon; divider?: boolean }[] = [
   { to: '/today', label: 'Today', icon: Sun },
   { to: '/week', label: 'This week', icon: BookOpenText },
-  { to: '/weeks', label: 'Weeks', icon: CalendarDays, divider: true },
+  { to: '/weeks', label: 'Weeks', icon: CalendarDays },
+  // 3.3.0 Topics tab (TASK-047); badge = words without an image
+  { to: '/topics', label: 'Topics', icon: BookA, divider: true },
   { to: '/library', label: 'Library', icon: BookOpen },
   { to: '/questions/new', label: 'New question', icon: CirclePlus },
   { to: '/submissions', label: 'Submissions', icon: Inbox },
@@ -42,9 +46,11 @@ export function Sidebar() {
   const { data: needing } = useWeeksNeedingWork()
   const configDirty = useAppConfigDirty()
   // Design: Today = reported explanations, Weeks = upcoming weeks not ready (empty / draft).
+  const { data: topics } = useTopics()
   const badges: Record<string, number> = {
     '/today': today?.reported_count ?? 0,
     '/weeks': needing?.count ?? 0,
+    '/topics': (topics ?? []).reduce((a, t) => a + t.words - t.images, 0),
   }
 
   return (

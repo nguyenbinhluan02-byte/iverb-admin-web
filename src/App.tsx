@@ -6,6 +6,8 @@ import { LibraryPage } from '@/features/library/LibraryPage'
 import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { QuestionFormPage } from '@/features/question-form/QuestionFormPage'
 import { TodayPage } from '@/features/today/TodayPage'
+import { TopicEditorPage } from '@/features/topics/TopicEditorPage'
+import { TopicsPage } from '@/features/topics/TopicsPage'
 import { UsersPage } from '@/features/users/UsersPage'
 import { ThisWeekPage } from '@/features/weeks/ThisWeekPage'
 import { WeeksPage } from '@/features/weeks/WeeksPage'
@@ -25,6 +27,9 @@ export function App() {
           <Route path="/weeks/:weekStart" element={<WeekEditorPage />} />
           {/* v1 Schedule → Weeks (design v3 §1) */}
           <Route path="/schedule" element={<Navigate to="/weeks" replace />} />
+          {/* Topics tab (3.3.0, TASK-047) */}
+          <Route path="/topics" element={<TopicsPage />} />
+          <Route path="/topics/:id" element={<TopicEditorPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/questions/new" element={<QuestionFormPage />} />
           <Route path="/questions/:id/edit" element={<QuestionFormPage />} />
