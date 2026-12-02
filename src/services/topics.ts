@@ -196,10 +196,10 @@ export type IconStyle = 'flat' | 'soft' | 'outline'
 export const defaultIconPrompt = (title: string) =>
   `An icon that represents "${title.trim()}" for an English vocabulary app.`
 
-/** 1–4 square transparent PNG options (Edge Function admin-lesson-media `{icon}`). */
+/** Square transparent PNG options (2 by default, user 2026-12-02) (Edge Function admin-lesson-media `{icon}`). */
 export async function generateIcon(input: { title: string; prompt: string; style: IconStyle; n?: number }) {
   const { data, error } = await supabase.functions.invoke('admin-lesson-media', {
-    body: { icon: { ...input, n: input.n ?? 4 } },
+    body: { icon: { ...input, n: input.n ?? 2 } },
   })
   if (error) throw await mediaError(error)
   return (data as { urls: string[] }).urls
