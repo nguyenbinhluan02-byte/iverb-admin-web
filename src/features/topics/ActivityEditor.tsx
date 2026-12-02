@@ -56,12 +56,9 @@ export function ActivityEditor({
             className="h-[38px] w-11 rounded-[10px] border border-line-strong text-center text-lg" />
           <input aria-label="Title" value={draft.title} maxLength={80} onChange={(e) => set({ title: e.target.value })}
             className="h-[38px] w-[260px] max-w-full rounded-[10px] border border-line-strong px-3 text-[15px] font-extrabold" />
-          {phrases ? (
-            <Segmented value={draft.is_free ? 'free' : 'premium'} onChange={(v) => set({ is_free: v === 'free' })}
-              options={[{ value: 'free', label: 'Free' }, { value: 'premium', label: 'Premium' }]} />
-          ) : (
-            <span className="rounded-full bg-brand/12 px-2.5 py-1 text-[11px] font-extrabold text-brand-deep">Premium only</span>
-          )}
+          {/* TASK-051: dialogues are Free or Premium too (user 2026-12-02) */}
+          <Segmented value={draft.is_free ? 'free' : 'premium'} onChange={(v) => set({ is_free: v === 'free' })}
+            options={[{ value: 'free', label: 'Free' }, { value: 'premium', label: 'Premium' }]} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2 py-[3px] text-[11px] font-extrabold ${withAudio === texts.length ? 'bg-green/12 text-green-text' : 'bg-brand/12 text-brand-deep'}`}
