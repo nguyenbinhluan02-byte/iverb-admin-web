@@ -21,6 +21,8 @@ const saved: AppConfig = {
   talk_ai_free_total: 1,
   talk_ai_premium_daily: 10,
   talk_ai_max_turns: 16,
+  talk_ai_ad_enabled: 1,
+  talk_ai_ad_daily: 3,
   privacy_url: 'https://example.com/privacy',
   terms_url: 'https://example.com/terms',
   latest_version: '3.2.0',
