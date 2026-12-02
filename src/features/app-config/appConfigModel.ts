@@ -201,6 +201,51 @@ export const GROUPS: ConfigGroup[] = [
     ],
   },
   {
+    // TASK-052 (BE TASK-088): spoken role-play with an AI in Topics
+    title: 'Talk with AI',
+    sub: 'Spoken role-plays with an AI in Topics. A conversation counts once the learner sends the first message.',
+    fields: [
+      {
+        kind: 'toggle',
+        key: 'talk_ai_enabled',
+        label: 'Show Talk with AI in the app',
+        help: 'Shows or hides every AI role-play in the app.',
+        note: (on) => (on ? 'On · role-plays shown in Topics' : 'Off · hidden in the app'),
+      },
+      {
+        kind: 'number',
+        key: 'talk_ai_free_total',
+        label: 'Free users: AI conversations in total (ever)',
+        help: 'Conversations a signed-in user without Premium can have, ever. Premium role-plays stay locked for them.',
+        min: 0,
+        max: 20,
+        unit: plural('conversation', 'conversations'),
+        note: (n) =>
+          n === 0 ? 'Off · Premium only' : `${n} free ${n === 1 ? 'conversation' : 'conversations'} in total`,
+      },
+      {
+        kind: 'number',
+        key: 'talk_ai_premium_daily',
+        label: 'Premium: AI conversations per 24 h (fair use)',
+        help: 'Conversations a Premium user can start in any 24 hours.',
+        min: 1,
+        max: 100,
+        unit: plural('conversation', 'conversations'),
+        note: (n) => `Up to ${n} ${n === 1 ? 'conversation' : 'conversations'} per 24 h`,
+      },
+      {
+        kind: 'number',
+        key: 'talk_ai_max_turns',
+        label: 'Learner messages per conversation',
+        help: 'The conversation ends after this many messages from the learner.',
+        min: 4,
+        max: 30,
+        unit: plural('message', 'messages'),
+        note: (n) => `Ends after ${n} learner messages`,
+      },
+    ],
+  },
+  {
     title: 'Notifications',
     sub: 'Pushes the server sends to one user.',
     fields: [

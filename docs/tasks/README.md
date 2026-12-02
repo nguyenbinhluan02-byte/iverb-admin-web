@@ -55,3 +55,4 @@ Mẫu: [`_TEMPLATE.md`](./_TEMPLATE.md). Mỗi task có phần FE (repo này) v�
 | [TASK-049](./TASK-049-topic-level.md) | Topics: chọn level CEFR cho chủ đề (BE TASK-081) | done |
 | [TASK-050](./TASK-050-topic-activities.md) | Topics: soạn Useful phrases + Dialogue, bản dịch theo câu (BE TASK-083) | done |
 | [TASK-051](./TASK-051-dialogue-free.md) | Topics: dialogue chọn Free / Premium (BE TASK-086) | done |
+| [TASK-052](./TASK-052-talk-ai-admin.md) | Topics: Talk with AI (role-play nói với AI) + 4 key App config (BE TASK-088) | in-progress |

@@ -2,8 +2,9 @@
 // Pure helpers: blank content, the checks the database runs
 // (private.topic_activity_problem), the sentences that need audio and the
 // strings that are translated (private.topic_activity_strings).
+// TASK-052 (backend TASK-088): kind 'ai', a spoken role-play with an AI.
 
-export type ActivityKind = 'phrases' | 'dialogue'
+export type ActivityKind = 'phrases' | 'dialogue' | 'ai'
 export type Voice = 'uk-f' | 'uk-m'
 
 export type ChoiceStep = { type: 'choose' | 'natural'; sentence?: string; who?: string; line?: string; options: string[]; answer: number; why?: (string | null)[] }
@@ -12,7 +13,28 @@ export type PhraseStep = ChoiceStep | SentenceStep
 export type PhraseContent = { ask: string; pattern: string; tip?: string; fills: string[]; steps: PhraseStep[] }
 export type DialogueTurn = { them: string; options: string[]; answer: number; why?: (string | null)[] }
 export type DialogueContent = { scenario: string; other: string; other_emoji?: string; phrases?: string[]; turns: DialogueTurn[] }
-export type ActivityContent = PhraseContent | DialogueContent
+export type AiMission = { goal: string; hint: string }
+export type AiLevel = 'A1' | 'A2' | 'B1' | 'B2'
+export type AiContent = {
+  scenario: string
+  other: string
+  other_role: string
+  other_emoji?: string
+  /** AI-only details (menu, prices, rules); not shown to learners, not translated. */
+  setting?: string
+  opening: string
+  missions: AiMission[]
+  level: AiLevel
+  voice: Voice
+}
+export type ActivityContent = PhraseContent | DialogueContent | AiContent
+
+export const AI_LEVELS: AiLevel[] = ['A1', 'A2', 'B1', 'B2']
+export const AI_VOICES: { value: Voice; label: string }[] = [
+  { value: 'uk-m', label: 'Male (UK)' },
+  { value: 'uk-f', label: 'Female (UK)' },
+]
+export const blankMission = (): AiMission => ({ goal: '', hint: '' })
 
 export const STEP_TYPES: { value: PhraseStep['type']; label: string }[] = [
   { value: 'choose', label: 'Translate the bold part' },
@@ -33,7 +55,22 @@ export const blankStep = (type: PhraseStep['type']): PhraseStep =>
 export const blankContent = (kind: ActivityKind): ActivityContent =>
   kind === 'phrases'
     ? { ask: '', pattern: '', tip: '', fills: [], steps: [blankStep('choose'), blankStep('build'), blankStep('natural'), blankStep('type')] }
-    : { scenario: '', other: '', other_emoji: '', phrases: [], turns: [{ them: '', options: ['', '', ''], answer: 0, why: [null, '', ''] }] }
+    : kind === 'ai'
+      ? { scenario: '', other: '', other_role: '', other_emoji: '', setting: '', opening: '', missions: [blankMission()], level: 'A2', voice: 'uk-m' }
+      : { scenario: '', other: '', other_emoji: '', phrases: [], turns: [{ them: '', options: ['', '', ''], answer: 0, why: [null, '', ''] }] }
+
+/** Rows of the topic card: phrases + exercises, turns, or missions. */
+export function activityMeta(kind: ActivityKind, c: ActivityContent): string {
+  if (kind === 'phrases') {
+    const s = c as PhraseContent
+    return `${s.fills.length + 1} phrases · ${s.steps.length} exercises`
+  }
+  if (kind === 'ai') {
+    const n = (c as AiContent).missions?.length ?? 0
+    return `${n} ${n === 1 ? 'mission' : 'missions'}`
+  }
+  return `${(c as DialogueContent).turns?.length ?? 0} turns`
+}
 
 /** Changing the right answer moves the empty explanation slot with it. */
 export function setAnswer<T extends { options: string[]; answer: number; why?: (string | null)[] }>(item: T, answer: number): T {
@@ -78,6 +115,22 @@ export function contentProblems(kind: ActivityKind, c: ActivityContent): string[
         if (st.type === 'build' && (st.extra ?? []).length > 4) p.push(`${w}: up to 4 extra tiles`)
       }
     })
+  } else if (kind === 'ai') {
+    const a = c as AiContent
+    if (!filled(a.scenario, 300)) p.push('Scenario: 1–300 characters')
+    if (!filled(a.other, 30)) p.push('AI name: 1–30 characters')
+    if (!filled(a.other_role, 40)) p.push('AI role: 1–40 characters')
+    if ((a.other_emoji ?? '').length > 16) p.push('Emoji: up to 16 characters')
+    if ((a.setting ?? '').length > 1500) p.push('Hidden details: up to 1500 characters')
+    if (!filled(a.opening, 200)) p.push('Opening line: 1–200 characters')
+    if (!AI_LEVELS.includes(a.level ?? 'A2')) p.push('Level: A1, A2, B1 or B2')
+    if (!['uk-m', 'uk-f'].includes(a.voice ?? 'uk-m')) p.push('Voice: male or female')
+    const missions = a.missions ?? []
+    if (missions.length < 1 || missions.length > 4) p.push('Missions: 1–4')
+    missions.forEach((m, i) => {
+      if (!filled(m.goal, 80)) p.push(`Mission ${i + 1}: goal, 1–80 characters`)
+      if (!filled(m.hint, 120)) p.push(`Mission ${i + 1}: hint, 1–120 characters`)
+    })
   } else {
     const d = c as DialogueContent
     if (!filled(d.scenario, 300)) p.push('Scenario: 1–300 characters')
@@ -108,6 +161,18 @@ export function cleanContent(kind: ActivityKind, c: ActivityContent): ActivityCo
       ),
     }
   }
+  if (kind === 'ai') {
+    const a = c as AiContent
+    return {
+      scenario: a.scenario.trim(), other: a.other.trim(), other_role: a.other_role.trim(),
+      ...(a.other_emoji?.trim() ? { other_emoji: a.other_emoji.trim() } : {}),
+      ...(a.setting?.trim() ? { setting: a.setting.trim() } : {}),
+      opening: a.opening.trim(),
+      missions: a.missions.map((m) => ({ goal: m.goal.trim(), hint: m.hint.trim() })),
+      level: a.level ?? 'A2',
+      voice: a.voice ?? 'uk-m',
+    }
+  }
   const d = c as DialogueContent
   return {
     scenario: d.scenario.trim(), other: d.other.trim(), ...(d.other_emoji?.trim() ? { other_emoji: d.other_emoji.trim() } : {}),
@@ -132,6 +197,10 @@ export function audioTexts(kind: ActivityKind, c: ActivityContent): [string, Voi
       if (st.type === 'natural') { add(st.line, 'uk-m'); add(st.options[st.answer]) }
       if (st.type === 'build' || st.type === 'type') add(st.sentence)
     })
+  } else if (kind === 'ai') {
+    // only the AI's first line is pre-recorded; the rest is spoken live (Edge Function talk-ai)
+    const a = c as AiContent
+    add(a.opening, a.voice ?? 'uk-m')
   } else {
     ;(c as DialogueContent).turns.forEach((t) => { add(t.them, 'uk-m'); add(t.options[t.answer]) })
   }
@@ -156,6 +225,10 @@ export function translatedStrings(kind: ActivityKind, c: ActivityContent): strin
       if (st.type === 'choose' || st.type === 'build' || st.type === 'type') add(st.sentence)
       if (st.type === 'choose' || st.type === 'natural') (st.why ?? []).forEach(add)
     })
+  } else if (kind === 'ai') {
+    const a = c as AiContent
+    add(a.scenario)
+    ;(a.missions ?? []).forEach((m) => add(m.goal))
   } else {
     const d = c as DialogueContent
     add(d.scenario)

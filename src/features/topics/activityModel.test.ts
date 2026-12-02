@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  activityMeta,
   audioTexts,
   blankContent,
   cleanContent,
@@ -7,6 +8,7 @@ import {
   setAnswer,
   spoken,
   translatedStrings,
+  type AiContent,
   type DialogueContent,
   type PhraseContent,
 } from './activityModel'
@@ -84,5 +86,87 @@ describe('translatedStrings', () => {
       '*I’d like* a cup of tea, please.', '“I like” is general.', 'I’d like some water, please.', 'I’d like a cup of tea, please.',
     ])
     expect(translatedStrings('dialogue', dialogue)).toEqual(['Order a coffee.', 'Hi!', 'Not English.', 'To go?', 'Means leave!'])
+  })
+})
+
+// TASK-052: Talk with AI (kind 'ai', BE TASK-088)
+const ai: AiContent = {
+  scenario: 'You are at a café. Order lunch.',
+  other: 'Tom',
+  other_role: 'waiter',
+  other_emoji: '🧑‍🍳',
+  setting: 'Menu: soup £4, sandwich £6.',
+  opening: 'Hi! What can I get you?',
+  missions: [
+    { goal: 'Order a drink', hint: 'Can I have an apple juice, please?' },
+    { goal: 'Ask the price', hint: 'How much is the soup?' },
+  ],
+  level: 'A2',
+  voice: 'uk-f',
+}
+
+describe('ai role-play', () => {
+  it('blank content starts with one mission, A2, male voice', () => {
+    const b = blankContent('ai') as AiContent
+    expect(b).toMatchObject({ level: 'A2', voice: 'uk-m', missions: [{ goal: '', hint: '' }] })
+    expect(contentProblems('ai', b)).toEqual([
+      'Scenario: 1–300 characters',
+      'AI name: 1–30 characters',
+      'AI role: 1–40 characters',
+      'Opening line: 1–200 characters',
+      'Mission 1: goal, 1–80 characters',
+      'Mission 1: hint, 1–120 characters',
+    ])
+  })
+  it('accepts valid content and mirrors the database limits', () => {
+    expect(contentProblems('ai', ai)).toEqual([])
+    const bad: AiContent = {
+      ...ai,
+      scenario: 'x'.repeat(301),
+      other: '   ',
+      other_role: 'x'.repeat(41),
+      other_emoji: 'x'.repeat(17),
+      setting: 'x'.repeat(1501),
+      opening: 'x'.repeat(201),
+      missions: [...ai.missions, ...ai.missions, { goal: 'x'.repeat(81), hint: 'x'.repeat(121) }],
+      level: 'C1' as AiContent['level'],
+      voice: 'us-m' as AiContent['voice'],
+    }
+    expect(contentProblems('ai', bad)).toEqual([
+      'Scenario: 1–300 characters',
+      'AI name: 1–30 characters',
+      'AI role: 1–40 characters',
+      'Emoji: up to 16 characters',
+      'Hidden details: up to 1500 characters',
+      'Opening line: 1–200 characters',
+      'Level: A1, A2, B1 or B2',
+      'Voice: male or female',
+      'Missions: 1–4',
+      'Mission 5: goal, 1–80 characters',
+      'Mission 5: hint, 1–120 characters',
+    ])
+    expect(contentProblems('ai', { ...ai, missions: [] })).toEqual(['Missions: 1–4'])
+  })
+  it('cleanContent trims and drops empty optional fields', () => {
+    const c = cleanContent('ai', { ...ai, other: ' Tom ', other_emoji: ' ', setting: '  ', missions: [{ goal: ' Order ', hint: ' Hi. ' }] })
+    expect(c).toEqual({
+      scenario: ai.scenario, other: 'Tom', other_role: 'waiter', opening: ai.opening,
+      missions: [{ goal: 'Order', hint: 'Hi.' }], level: 'A2', voice: 'uk-f',
+    })
+    expect(cleanContent('ai', ai)).toMatchObject({ other_emoji: '🧑‍🍳', setting: 'Menu: soup £4, sandwich £6.' })
+  })
+  it('only the opening line is recorded, in the chosen voice', () => {
+    expect(audioTexts('ai', ai)).toEqual([['Hi! What can I get you?', 'uk-f']])
+    expect(audioTexts('ai', { ...ai, voice: 'uk-m' })).toEqual([['Hi! What can I get you?', 'uk-m']])
+  })
+  it('translates the scenario then each mission goal, deduplicated', () => {
+    expect(translatedStrings('ai', ai)).toEqual(['You are at a café. Order lunch.', 'Order a drink', 'Ask the price'])
+    const dup = { ...ai, missions: [...ai.missions, { goal: ' Order a drink ', hint: 'x' }] }
+    expect(translatedStrings('ai', dup)).toEqual(['You are at a café. Order lunch.', 'Order a drink', 'Ask the price'])
+  })
+  it('meta counts missions', () => {
+    expect(activityMeta('ai', ai)).toBe('2 missions')
+    expect(activityMeta('dialogue', dialogue)).toBe('2 turns')
+    expect(activityMeta('phrases', set)).toBe('3 phrases · 4 exercises')
   })
 })
