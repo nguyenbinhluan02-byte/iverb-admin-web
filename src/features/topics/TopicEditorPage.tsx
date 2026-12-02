@@ -26,7 +26,7 @@ import {
   type ActivityDraft,
   type TopicActivity,
 } from '@/services/topicActivities'
-import { ActivityEditor } from './ActivityEditor'
+import { ActivityEditor, type PickableWord } from './ActivityEditor'
 import { ActivityTranslations } from './ActivityTranslations'
 import { activityMeta, blankContent, cleanContent, contentProblems, type ActivityKind } from './activityModel'
 import { btnBrand, btnDark, btnOutline } from './buttons'
@@ -107,6 +107,13 @@ export function TopicEditorPage() {
   const sets = activities.filter((a) => a.kind === 'phrases')
   const dialogues = activities.filter((a) => a.kind === 'dialogue')
   const aiTalks = activities.filter((a) => a.kind === 'ai')
+  // saved words of the topic's lessons (vocab ids) for an AI role-play to practise (TASK-089)
+  const topicWords: PickableWord[] = []
+  for (const l of topic.lessons) {
+    for (const w of l.words) {
+      if (w.id && !topicWords.some((x) => x.id === w.id)) topicWords.push({ id: w.id, word: w.word, meaning: w.meaning, lesson: l.title })
+    }
+  }
   const countOf = (kind: ActivityKind) => (kind === 'phrases' ? sets : kind === 'ai' ? aiTalks : dialogues).length
   const actRow = typeof actId === 'number' ? activities.find((a) => a.id === actId) : undefined
   const actProblems = act ? contentProblems(act.kind, act.content) : []
@@ -423,6 +430,7 @@ export function TopicEditorPage() {
             onDelete={removeActivity}
             canUp={!!actRow && actRow.position > 0}
             canDown={!!actRow && actRow.position < countOf(actRow.kind) - 1}
+            topicWords={topicWords}
           />
         )}
 
