@@ -5,7 +5,6 @@ import {
   blankContent,
   cleanContent,
   contentProblems,
-  setAiWords,
   setAnswer,
   spoken,
   translatedStrings,
@@ -172,36 +171,24 @@ describe('ai role-play', () => {
   })
 })
 
-// TASK-089: words to practise
+// TASK-089: words to practise (use_words dropped, user 2026-12-02)
 describe('ai words', () => {
   it('mirrors the database rules', () => {
-    expect(contentProblems('ai', { ...ai, words: [3, 7], use_words: 2 })).toEqual([])
+    expect(contentProblems('ai', { ...ai, words: [3, 7] })).toEqual([])
     expect(contentProblems('ai', { ...ai, words: [3, 3] })).toEqual(['words: up to 10 distinct vocabulary ids'])
     expect(contentProblems('ai', { ...ai, words: [0] })).toEqual(['words: up to 10 distinct vocabulary ids'])
     expect(contentProblems('ai', { ...ai, words: [1.5] })).toEqual(['words: up to 10 distinct vocabulary ids'])
     expect(contentProblems('ai', { ...ai, words: Array.from({ length: 11 }, (_, i) => i + 1) })).toEqual(['words: up to 10 distinct vocabulary ids'])
-    expect(contentProblems('ai', { ...ai, words: [3], use_words: 2 })).toEqual(['use_words: 0 to the number of words'])
-    expect(contentProblems('ai', { ...ai, use_words: 1 })).toEqual(['use_words: 0 to the number of words'])
-    expect(contentProblems('ai', { ...ai, use_words: 0 })).toEqual([])
   })
-  it('use_words defaults to min(4, count), follows while untouched, then clamps', () => {
-    let c = setAiWords(ai, [1, 2])
-    expect(c.use_words).toBe(2)
-    c = setAiWords(c, [1, 2, 3, 4, 5, 6])
-    expect(c.use_words).toBe(4)
-    c = setAiWords({ ...c, use_words: 5 }, [1, 2, 3])
-    expect(c.use_words).toBe(3)
-    c = setAiWords({ ...c, use_words: 1 }, [1, 2, 3, 4])
-    expect(c.use_words).toBe(1)
-    expect(setAiWords(c, []).use_words).toBe(0)
-  })
-  it('cleanContent keeps words in order, omits both when none are picked', () => {
-    expect(cleanContent('ai', { ...ai, words: [9, 4], use_words: 1 })).toMatchObject({ words: [9, 4], use_words: 1 })
-    const none = cleanContent('ai', { ...ai, words: [], use_words: 0 })
-    expect('words' in none || 'use_words' in none).toBe(false)
+  it('cleanContent keeps words in order, omits them when none, drops a stale use_words', () => {
+    const stale = { ...ai, words: [9, 4], use_words: 1 } as AiContent
+    const c = cleanContent('ai', stale)
+    expect(c).toMatchObject({ words: [9, 4] })
+    expect('use_words' in c).toBe(false)
+    expect('words' in cleanContent('ai', { ...ai, words: [] })).toBe(false)
   })
   it('words change neither audio nor translations', () => {
-    const w = { ...ai, words: [1, 2], use_words: 2 }
+    const w = { ...ai, words: [1, 2] }
     expect(audioTexts('ai', w)).toEqual(audioTexts('ai', ai))
     expect(translatedStrings('ai', w)).toEqual(translatedStrings('ai', ai))
   })

@@ -28,8 +28,6 @@ export type AiContent = {
   voice: Voice
   /** TASK-089: vocabulary ids (vocab_items.id) to practise, from the topic's words; ≤10. */
   words?: number[]
-  /** "Use at least N of these words": an extra mission, 0 = none. */
-  use_words?: number
 }
 export type ActivityContent = PhraseContent | DialogueContent | AiContent
 
@@ -41,16 +39,6 @@ export const AI_VOICES: { value: Voice; label: string }[] = [
 export const blankMission = (): AiMission => ({ goal: '', hint: '' })
 
 export const MAX_AI_WORDS = 10
-const defaultUseWords = (n: number) => Math.min(4, n)
-
-/** New word list; use_words starts at min(4, count) (and follows it while untouched), then is clamped. */
-export function setAiWords(c: AiContent, words: number[]): AiContent {
-  const before = c.words ?? []
-  const n = words.length
-  const auto = !before.length || c.use_words === undefined || c.use_words === defaultUseWords(before.length)
-  const use_words = auto ? defaultUseWords(n) : Math.min(c.use_words ?? 0, n)
-  return { ...c, words, use_words }
-}
 
 export const STEP_TYPES: { value: PhraseStep['type']; label: string }[] = [
   { value: 'choose', label: 'Translate the bold part' },
@@ -148,10 +136,6 @@ export function contentProblems(kind: ActivityKind, c: ActivityContent): string[
       || !words.every((w) => Number.isInteger(w) && w >= 1) || new Set(words).size !== words.length)) {
       p.push('words: up to 10 distinct vocabulary ids')
     }
-    const u = a.use_words
-    if (u !== undefined && !(Number.isInteger(u) && u >= 0 && u <= (Array.isArray(words) ? words.length : 0))) {
-      p.push('use_words: 0 to the number of words')
-    }
     missions.forEach((m, i) => {
       if (!filled(m.goal, 80)) p.push(`Mission ${i + 1}: goal, 1–80 characters`)
       if (!filled(m.hint, 120)) p.push(`Mission ${i + 1}: hint, 1–120 characters`)
@@ -196,9 +180,8 @@ export function cleanContent(kind: ActivityKind, c: ActivityContent): ActivityCo
       missions: a.missions.map((m) => ({ goal: m.goal.trim(), hint: m.hint.trim() })),
       level: a.level ?? 'A2',
       voice: a.voice ?? 'uk-m',
-      ...(a.words?.length
-        ? { words: [...a.words], use_words: Math.max(0, Math.min(a.use_words ?? defaultUseWords(a.words.length), a.words.length)) }
-        : {}),
+      // only known fields are kept (a stale use_words from an earlier draft is dropped)
+      ...(a.words?.length ? { words: [...a.words] } : {}),
     }
   }
   const d = c as DialogueContent

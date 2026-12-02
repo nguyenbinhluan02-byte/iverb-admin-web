@@ -9,7 +9,6 @@ import {
   blankMission,
   blankStep,
   MAX_AI_WORDS,
-  setAiWords,
   setAnswer,
   STEP_TYPES,
   type AiContent,
@@ -378,16 +377,16 @@ function AiWords({ c, onChange, topicWords }: { c: AiContent; onChange: (c: AiCo
     .filter((w) => !ids.includes(w.id))
     .filter((w) => { const t = q.trim().toLowerCase(); return !t || w.word.toLowerCase().includes(t) || w.meaning.toLowerCase().includes(t) })
     .slice(0, 30)
-  const setWords = (words: number[]) => onChange(setAiWords(c, words))
+  const setWords = (words: number[]) => onChange({ ...c, words })
   const add = (id: number) => { setWords([...ids, id]); setQ('') }
-  const use = c.use_words ?? 0
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-line p-3.5">
       <div className="flex items-center justify-between">
         <span className="text-[15px] font-extrabold">Words to practise · {ids.length}/{MAX_AI_WORDS}</span>
-        <span className="text-xs text-subtle">Optional · from this topic’s lessons, shown as cards before the talk</span>
+        <span className="text-xs text-subtle">Optional · from this topic’s lessons</span>
       </div>
+      <p className="text-xs leading-relaxed text-subtle">Shown to learners before they start; the AI uses these words often. The AI keeps to this topic’s lesson words + simple English.</p>
       {ids.length > 0 && (
         <div className="flex flex-col gap-1">
           {ids.map((id, k) => {
@@ -429,20 +428,6 @@ function AiWords({ c, onChange, topicWords }: { c: AiContent; onChange: (c: AiCo
             </ul>
           )}
         </div>
-      )}
-      {ids.length > 0 && (
-        <label className="flex flex-wrap items-center gap-2.5">
-          <span className={label}>Use at least</span>
-          <input type="number" aria-label="Use at least N of these words" min={0} max={ids.length} value={use}
-            onChange={(e) => {
-              const n = parseInt(e.target.value, 10)
-              onChange({ ...c, use_words: Math.max(0, Math.min(Number.isNaN(n) ? 0 : n, ids.length)) })
-            }}
-            className="h-[34px] w-16 rounded-[9px] border border-line-strong bg-card px-2 text-center text-sm font-bold" />
-          <span className="text-xs text-subtle">
-            {use === 0 ? 'No word mission (0 = off)' : `Extra mission in the app: use at least ${use} of these words`}
-          </span>
-        </label>
       )}
     </div>
   )
