@@ -17,6 +17,18 @@ import {
   type TopicStatus,
   type TopicWord,
 } from '@/services/topics'
+import {
+  useDeleteActivity,
+  useMoveActivity,
+  useSaveActivity,
+  useTopicActivities,
+  withAudio,
+  type ActivityDraft,
+  type TopicActivity,
+} from '@/services/topicActivities'
+import { ActivityEditor } from './ActivityEditor'
+import { ActivityTranslations } from './ActivityTranslations'
+import { blankContent, cleanContent, contentProblems, type ActivityKind, type PhraseContent } from './activityModel'
 import { btnBrand, btnDark, btnOutline } from './buttons'
 import { BulkModal, IconField, IconGeneratorModal, TopicIcon } from './parts'
 import { blankWord, lessonPayload, plainExample, TOPIC_COLORS } from './topicsModel'
@@ -25,6 +37,11 @@ import { WordDrawer } from './WordDrawer'
 
 // Topic editor (design Quiz Admin v3 → Topics → topic): settings, lessons,
 // words of the selected lesson; word drawer; AI icons; bulk images / translations.
+// TASK-050: Useful phrases sets + dialogue (design "Admin Topic Practice").
+
+const draftOfActivity = (a: TopicActivity): ActivityDraft => ({
+  id: a.id, kind: a.kind, title: a.title, emoji: a.emoji, is_free: a.is_free, content: structuredClone(a.content), audio: a.audio,
+})
 
 const inputCls = 'w-full rounded-[10px] border border-line-strong bg-card px-3 py-2.5 text-sm text-ink'
 const label = 'text-xs font-bold text-muted'
@@ -51,6 +68,24 @@ export function TopicEditorPage() {
   const [lessonDirty, setLessonDirty] = useState(false)
   const [ai, setAi] = useState<{ kind: 'topic' | 'lesson'; title: string } | null>(null)
   const [word, setWord] = useState<{ index: number | null; word: TopicWord } | null>(null)
+  // phrase set / dialogue in the right panel (null: a lesson)
+  const { data: activities = [] } = useTopicActivities(id)
+  const saveAct = useSaveActivity(id)
+  const moveAct = useMoveActivity(id)
+  const deleteAct = useDeleteActivity(id)
+  const [actId, setActId] = useState<number | 'new' | null>(null)
+  const [act, setAct] = useState<ActivityDraft | null>(null)
+  const [actDirty, setActDirty] = useState(false)
+  const [actBusy, setActBusy] = useState(false)
+  const [trFor, setTrFor] = useState<{ id: number; title: string } | null>(null)
+
+  // Fresh server copy of the selected activity → draft (unless being edited).
+  useEffect(() => {
+    if (typeof actId !== 'number' || actDirty) return
+    const a = activities.find((x) => x.id === actId)
+    setAct(a ? draftOfActivity(a) : null)
+    if (!a) setActId(null)
+  }, [activities, actId, actDirty])
 
   // Fresh server copy → drafts (keeps unsaved topic edits).
   useEffect(() => {
@@ -65,6 +100,90 @@ export function TopicEditorPage() {
   if (error || !topic || !draft) return <p className="text-red-text">{errorMessage(error ?? 'not_found')}</p>
 
   const topicDirty = JSON.stringify(draft) !== JSON.stringify(draftOf(topic))
+  const sets = activities.filter((a) => a.kind === 'phrases')
+  const dialogues = activities.filter((a) => a.kind === 'dialogue')
+  const actRow = typeof actId === 'number' ? activities.find((a) => a.id === actId) : undefined
+  const actProblems = act ? contentProblems(act.kind, act.content) : []
+
+  /** Checks, makes the missing audio, saves; returns the saved id. */
+  const persistActivity = async (d: ActivityDraft, quiet = false) => {
+    const problems = contentProblems(d.kind, d.content)
+    if (!d.title.trim()) problems.unshift('The title is empty')
+    if (problems.length) {
+      toast.error(problems[0])
+      throw new Error(problems[0])
+    }
+    setActBusy(true)
+    try {
+      const content = cleanContent(d.kind, d.content)
+      const audio = await withAudio(d.kind, content, d.audio)
+      const rows = await saveAct.mutateAsync({ ...d, title: d.title.trim(), content, audio })
+      const saved = d.id ?? Math.max(...rows.filter((r) => r.kind === d.kind).map((r) => r.id))
+      setActDirty(false)
+      setActId(saved)
+      if (!quiet) toast.success(d.kind === 'phrases' ? 'Phrase set saved' : 'Dialogue saved')
+      return saved
+    } catch (e) {
+      toast.error(errorMessage(e))
+      throw e
+    } finally {
+      setActBusy(false)
+    }
+  }
+
+  /** Leaves the current activity: unsaved changes are saved first (kept on screen if invalid). */
+  const leaveActivity = async () => {
+    if (act && actDirty) await persistActivity(act, true)
+  }
+
+  const openActivity = async (a: TopicActivity) => {
+    if (a.id === actId) return
+    try {
+      if (lessonDirty && lesson) await persistLesson(lesson, true)
+      await leaveActivity()
+    } catch {
+      return
+    }
+    setActDirty(false)
+    setAct(draftOfActivity(a))
+    setActId(a.id)
+  }
+
+  const newActivity = async (kind: ActivityKind) => {
+    try {
+      if (lessonDirty && lesson) await persistLesson(lesson, true)
+      await leaveActivity()
+    } catch {
+      return
+    }
+    const n = kind === 'phrases' ? sets.length : dialogues.length
+    setAct({
+      kind,
+      title: kind === 'phrases' ? `Phrase set ${n + 1}` : 'Dialogue',
+      emoji: null,
+      // sets 1–3 free by default, dialogues are Premium only (user decision 2026-12-02)
+      is_free: kind === 'phrases' && n < 3,
+      content: blankContent(kind),
+      audio: {},
+    })
+    setActDirty(true)
+    setActId('new')
+  }
+
+  const removeActivity = () => {
+    if (!act) return
+    if (!act.id) { setActId(null); setAct(null); setActDirty(false); return }
+    if (!window.confirm(`Delete "${act.title}"? Learners' progress in it is lost.`)) return
+    deleteAct.mutate(act.id, {
+      onSuccess: () => { setActId(null); setAct(null); setActDirty(false); toast.success('Deleted') },
+      onError: (e) => toast.error(errorMessage(e)),
+    })
+  }
+
+  const shiftActivity = (dir: -1 | 1) => {
+    if (!actRow) return
+    moveAct.mutate({ id: actRow.id, position: actRow.position + dir }, { onError: (e) => toast.error(errorMessage(e)) })
+  }
   const lessons = topic.lessons
   const totalWords = lessons.reduce((a, l) => a + l.words.length, 0)
   const missing = lessons.reduce((a, l) => a + l.words.filter((w) => !w.image_url).length, 0)
@@ -94,6 +213,7 @@ export function TopicEditorPage() {
         await saveTopic.mutateAsync({ id, ...draft, title: draft.title.trim() })
       }
       if (lessonDirty && lesson) await persistLesson(lesson, true)
+      if (actDirty && act) await persistActivity(act, true)
       toast.success('Saved')
     } catch (e) {
       toast.error(errorMessage(e))
@@ -101,6 +221,14 @@ export function TopicEditorPage() {
   }
 
   const pick = async (i: number) => {
+    if (i === sel && actId == null) return
+    try {
+      await leaveActivity()
+    } catch {
+      return
+    }
+    setActId(null)
+    setAct(null)
     if (i === sel) return
     if (lessonDirty && lesson) await persistLesson(lesson, true).catch(() => null)
     setSel(i)
@@ -165,8 +293,9 @@ export function TopicEditorPage() {
             onClick={() => bulk.open({ kind: 'tr', scope: `${draft.title} · 23 languages`, words: totalWords, target: { topicId: id } })}>
             <Globe size={14} />Translate topic
           </button>
-          <button type="button" className={btnBrand} onClick={save} disabled={(!topicDirty && !lessonDirty) || saveTopic.isPending || saveLesson.isPending}>
-            {topicDirty || lessonDirty ? 'Save' : 'Saved'}
+          <button type="button" className={btnBrand} onClick={save}
+            disabled={(!topicDirty && !lessonDirty && !actDirty) || saveTopic.isPending || saveLesson.isPending || actBusy}>
+            {actBusy ? 'Saving…' : topicDirty || lessonDirty || actDirty ? 'Save' : 'Saved'}
           </button>
         </div>
       </div>
@@ -217,7 +346,7 @@ export function TopicEditorPage() {
           </div>
           {lessons.map((l, i) => {
             const miss = l.words.filter((w) => !w.image_url).length
-            const on = i === sel
+            const on = i === sel && actId == null
             return (
               <button key={l.id} type="button" onClick={() => pick(i)}
                 className={`flex w-full items-center gap-2.5 px-4 py-3 text-left ${i ? 'border-t border-line' : ''} ${on ? 'bg-brand/6 shadow-[inset_3px_0_0_#F2711C]' : 'hover:bg-hover'}`}>
@@ -236,10 +365,65 @@ export function TopicEditorPage() {
             )
           })}
           {!lessons.length && <p className="px-4 py-6 text-center text-sm text-muted">No lessons yet.</p>}
+
+          {/* Useful phrases + Practice (TASK-050) */}
+          {([['phrases', 'Useful phrases', sets], ['dialogue', 'Practice · dialogue', dialogues]] as const).map(([kind, title, rows]) => (
+            <div key={kind}>
+              <div className="flex items-center justify-between border-t border-line bg-page/60 px-4 py-2.5">
+                <span className="text-xs font-extrabold tracking-[.05em] text-muted uppercase">{title} · {rows.length}</span>
+                <button type="button" className={`${btnOutline} px-2.5 py-1`} onClick={() => newActivity(kind)}><Plus size={14} />Add</button>
+              </div>
+              {rows.map((a, i) => {
+                const on = a.id === actId
+                const noAudio = !Object.keys(a.audio).length
+                const meta = kind === 'phrases'
+                  ? `${(a.content as PhraseContent).fills.length + 1} phrases · ${(a.content as PhraseContent).steps.length} exercises`
+                  : `${'turns' in a.content ? a.content.turns.length : 0} turns`
+                return (
+                  <button key={a.id} type="button" onClick={() => openActivity(a)}
+                    className={`flex w-full items-center gap-2.5 border-t border-line px-4 py-2.5 text-left ${on ? 'bg-brand/6 shadow-[inset_3px_0_0_#F2711C]' : 'hover:bg-hover'}`}>
+                    <span className="w-4 text-xs font-extrabold text-subtle">{i + 1}</span>
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-page text-[15px]">{a.emoji ?? (kind === 'phrases' ? '💬' : '🗣️')}</span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-sm font-extrabold">{a.title}</span>
+                      <span className={`text-xs ${noAudio || a.locales_done < 24 ? 'text-brand-deeper' : 'text-muted'}`}>
+                        {meta} · {noAudio ? 'no audio' : `${a.locales_done + 1}/25 languages`}
+                      </span>
+                    </span>
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${a.is_free ? 'bg-green/12 text-green-text' : 'bg-brand/12 text-brand-deep'}`}>
+                      {a.is_free ? 'Free' : 'Premium'}
+                    </span>
+                  </button>
+                )
+              })}
+              {actId === 'new' && act?.kind === kind && (
+                <div className="flex items-center gap-2.5 border-t border-line bg-brand/6 px-4 py-2.5 shadow-[inset_3px_0_0_#F2711C]">
+                  <span className="w-4 text-xs font-extrabold text-subtle">{rows.length + 1}</span>
+                  <span className="truncate text-sm font-extrabold">{act.title || 'New'}</span>
+                  <span className="text-xs text-brand-deeper">not saved</span>
+                </div>
+              )}
+            </div>
+          ))}
+          <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-subtle">Practice is Premium only. Useful phrases: sets 1–3 free by default.</p>
         </div>
 
+        {act && (
+          <ActivityEditor
+            draft={act}
+            onChange={(d) => { setAct(d); setActDirty(true) }}
+            problems={actDirty ? actProblems : []}
+            localesDone={actRow?.locales_done ?? 0}
+            onTranslations={actRow ? () => setTrFor({ id: actRow.id, title: actRow.title }) : undefined}
+            onMove={shiftActivity}
+            onDelete={removeActivity}
+            canUp={!!actRow && actRow.position > 0}
+            canDown={!!actRow && actRow.position < (actRow.kind === 'phrases' ? sets.length : dialogues.length) - 1}
+          />
+        )}
+
         {/* words of the lesson */}
-        {lesson && (
+        {lesson && !act && (
           <div className="min-w-0 flex-[1_1_560px] overflow-hidden rounded-2xl border border-line bg-card">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3.5">
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
@@ -295,6 +479,7 @@ export function TopicEditorPage() {
       <IconGeneratorModal target={ai} onClose={() => setAi(null)}
         onUse={(u) => { if (ai?.kind === 'topic') set({ cover_url: u }); else setL({ cover_url: u }); setAi(null); toast.success('Icon set · press Save') }} />
       <BulkModal {...bulk.modal} />
+      <ActivityTranslations activity={trFor} topicId={id} onClose={() => setTrFor(null)} />
       <WordDrawer
         open={!!word}
         initial={word?.word ?? null}
