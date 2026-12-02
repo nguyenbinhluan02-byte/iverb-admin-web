@@ -118,7 +118,7 @@ const STYLES: { value: IconStyle; label: string }[] = [
   { value: 'outline', label: 'Outline' },
 ]
 
-/** Prompt + style → 4 options → pick → use (design "Generate icon with AI"). */
+/** Prompt + style → 2 options → pick → use (design "Generate icon with AI"). */
 export function IconGeneratorModal({
   target,
   onClose,
@@ -178,15 +178,15 @@ export function IconGeneratorModal({
         </div>
         {busy ? (
           <div className="flex flex-col items-center gap-3 py-2">
-            <div className="grid w-full grid-cols-4 gap-2.5">
-              {[0, 1, 2, 3].map((i) => <span key={i} className="aspect-square animate-pulse rounded-[12px] bg-page" />)}
+            <div className="grid w-full grid-cols-2 gap-2.5">
+              {[0, 1].map((i) => <span key={i} className="aspect-square animate-pulse rounded-[12px] bg-page" />)}
             </div>
-            <span className="text-[13px] font-bold text-muted">Generating 4 options… about 20 s</span>
+            <span className="text-[13px] font-bold text-muted">Generating 2 options… about 20 s</span>
           </div>
         ) : urls.length ? (
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-bold text-muted">Pick one</span>
-            <div className="grid grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
               {urls.map((u, i) => (
                 <button key={u} type="button" onClick={() => setPicked(u)} aria-pressed={picked === u} aria-label={`Option ${i + 1}`}
                   className={`flex aspect-square items-center justify-center rounded-[12px] border-2 bg-[repeating-conic-gradient(#F2F2F3_0_25%,#fff_0_50%)] bg-[length:16px_16px] ${picked === u ? 'border-brand' : 'border-line'}`}>
@@ -197,7 +197,7 @@ export function IconGeneratorModal({
           </div>
         ) : (
           <div className="rounded-[12px] bg-page px-3.5 py-3 text-[13px] text-muted">
-            Edit the prompt if you like, pick a style, then press <b>Generate</b>. You'll get 4 options to choose from.
+            Edit the prompt if you like, pick a style, then press <b>Generate</b>. You'll get 2 options to choose from.
           </div>
         )}
       </div>
