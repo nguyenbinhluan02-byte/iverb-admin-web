@@ -161,7 +161,7 @@ export function TopicEditorPage() {
       kind,
       title: kind === 'phrases' ? `Phrase set ${n + 1}` : 'Dialogue',
       emoji: null,
-      // sets 1–3 free by default, dialogues are Premium only (user decision 2026-12-02)
+      // sets 1–3 free by default; a new dialogue starts Premium (admin can make it free)
       is_free: kind === 'phrases' && n < 3,
       content: blankContent(kind),
       audio: {},
@@ -405,7 +405,7 @@ export function TopicEditorPage() {
               )}
             </div>
           ))}
-          <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-subtle">Practice is Premium only. Useful phrases: sets 1–3 free by default.</p>
+          <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-subtle">Free or Premium is set per item. New phrase sets 1–3 start free; a new dialogue starts Premium.</p>
         </div>
 
         {act && (
