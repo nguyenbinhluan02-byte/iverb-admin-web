@@ -62,6 +62,18 @@ describe('appConfigModel', () => {
     )
   })
 
+  it('Talk with AI: server ranges (TASK-052)', () => {
+    const free = field('talk_ai_free_total') as NumberField
+    const daily = field('talk_ai_premium_daily') as NumberField
+    const turns = field('talk_ai_max_turns') as NumberField
+    expect([free.min, free.max, daily.min, daily.max, turns.min, turns.max]).toEqual([0, 20, 1, 100, 4, 30])
+    expect(fieldError(field('talk_ai_enabled'), 1)).toBe('')
+    expect(fieldError(daily, 0)).toBe('Use a number from 1 to 100')
+    expect(parseNumberInput('', turns)).toBe(4)
+    expect(free.note(0)).toBe('Off · Premium only')
+    expect(free.note(1)).toBe('1 free conversation in total')
+  })
+
   it('number input keeps digits and clamps', () => {
     expect(parseNumberInput('', lessons)).toBe(0)
     expect(parseNumberInput('7a', lessons)).toBe(7)

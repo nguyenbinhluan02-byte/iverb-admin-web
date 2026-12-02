@@ -23,6 +23,10 @@ export type Database = {
       admin_clear_week: { Args: { p_week_start: string }; Returns: Json }
       admin_delete_lesson: { Args: { p_id: number }; Returns: Json }
       admin_delete_reply: { Args: { p_reply_id: number }; Returns: Json }
+      admin_delete_topic_activity: {
+        Args: { p_activity_id: number }
+        Returns: Json
+      }
       admin_delete_topic_lesson: {
         Args: { p_lesson_id: number }
         Returns: Json
@@ -40,9 +44,9 @@ export type Database = {
         }
         Returns: Json
       }
-      admin_get_app_config: { Args: never; Returns: Json }
+      admin_get_app_config: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_get_lesson: { Args: { p_id: number }; Returns: Json }
-      admin_get_today: { Args: never; Returns: Json }
+      admin_get_today: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_get_user: { Args: { p_id: string }; Returns: Json }
       admin_lesson_translation: {
         Args: { p_lesson_id: number; p_locale: string }
@@ -61,7 +65,7 @@ export type Database = {
         Returns: Json
       }
       admin_list_pushes: { Args: { p_limit?: number }; Returns: Json }
-      admin_list_questions: { Args: never; Returns: Json }
+      admin_list_questions: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_list_users: {
         Args: {
           p_joined_month?: string
@@ -81,6 +85,10 @@ export type Database = {
       }
       admin_move_topic: {
         Args: { p_position: number; p_topic_id: number }
+        Returns: Json
+      }
+      admin_move_topic_activity: {
+        Args: { p_activity_id: number; p_position: number }
         Returns: Json
       }
       admin_move_topic_lesson: {
@@ -116,6 +124,14 @@ export type Database = {
         Returns: Json
       }
       admin_save_topic: { Args: { p_topic: Json }; Returns: Json }
+      admin_save_topic_activity: {
+        Args: { p_activity: Json; p_topic_id: number }
+        Returns: Json
+      }
+      admin_save_topic_activity_translation: {
+        Args: { p_activity_id: number; p_locale: string; p_strings: Json }
+        Returns: Json
+      }
       admin_save_topic_lesson: {
         Args: { p_lesson: Json; p_topic_id: number }
         Returns: Json
@@ -183,6 +199,11 @@ export type Database = {
         Returns: Json
       }
       admin_topic: { Args: { p_topic_id: number }; Returns: Json }
+      admin_topic_activities: { Args: { p_topic_id: number }; Returns: Json }
+      admin_topic_activity_translations: {
+        Args: { p_activity_id: number }
+        Returns: Json
+      }
       admin_topic_word_translations: {
         Args: { p_vocab_item_id: number }
         Returns: Json
@@ -191,9 +212,12 @@ export type Database = {
         Args: { p_lesson_id?: number; p_topic_id?: number }
         Returns: Json
       }
-      admin_topics: { Args: never; Returns: Json }
+      admin_topics: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_week_dashboard: { Args: { p_week_start?: string }; Returns: Json }
-      admin_weeks_needing_work: { Args: never; Returns: Json }
+      admin_weeks_needing_work: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       apply_ai_moderation: {
         Args: {
           p_id: number
@@ -222,8 +246,8 @@ export type Database = {
         Returns: Json
       }
       daily_push_lesson: { Args: { p_week_start: string }; Returns: Json }
-      daily_push_question: { Args: never; Returns: Json }
-      delete_account: { Args: never; Returns: Json }
+      daily_push_question: { Args: Record<PropertyKey, never>; Returns: Json }
+      delete_account: { Args: Record<PropertyKey, never>; Returns: Json }
       delete_reply: { Args: { p_reply_id: number }; Returns: Json }
       drop_push_tokens: { Args: { p_tokens: string[] }; Returns: undefined }
       finish_push: {
@@ -239,7 +263,7 @@ export type Database = {
         Args: { p_answer_id: number; p_cursor?: Json; p_limit?: number }
         Returns: Json
       }
-      get_app_config: { Args: never; Returns: Json }
+      get_app_config: { Args: Record<PropertyKey, never>; Returns: Json }
       get_apple_refresh_token: { Args: { p_user_id: string }; Returns: string }
       get_community_answers: {
         Args: {
@@ -256,20 +280,24 @@ export type Database = {
         Args: { p_lesson_id: number; p_locale?: string }
         Returns: Json
       }
-      get_me: { Args: never; Returns: Json }
+      get_me: { Args: Record<PropertyKey, never>; Returns: Json }
       get_question: { Args: { p_question_id: number }; Returns: Json }
       get_saved: { Args: { p_kind: string; p_locale?: string }; Returns: Json }
-      get_saved_ids: { Args: never; Returns: Json }
+      get_saved_ids: { Args: Record<PropertyKey, never>; Returns: Json }
       get_topic: { Args: { p_topic_id: number }; Returns: Json }
+      get_topic_activity: {
+        Args: { p_activity_id: number; p_locale?: string; p_pass?: string }
+        Returns: Json
+      }
       get_topic_lesson: {
-        Args: { p_lesson_id: number; p_locale?: string }
+        Args: { p_lesson_id: number; p_locale?: string; p_pass?: string }
         Returns: Json
       }
       get_topic_words: {
         Args: { p_locale?: string; p_topic_id: number }
         Returns: Json
       }
-      get_topics: { Args: never; Returns: Json }
+      get_topics: { Args: Record<PropertyKey, never>; Returns: Json }
       get_week: { Args: { p_locale?: string; p_which?: string }; Returns: Json }
       is_admin_user: { Args: { p_user: string }; Returns: boolean }
       log_admin_push: {
@@ -282,8 +310,11 @@ export type Database = {
         }
         Returns: number
       }
-      mark_answer_trial_seen: { Args: never; Returns: Json }
-      mark_legacy_gift_seen: { Args: never; Returns: Json }
+      mark_answer_trial_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      mark_legacy_gift_seen: { Args: Record<PropertyKey, never>; Returns: Json }
       moderation_target: {
         Args: { p_id: number; p_target: string }
         Returns: Json
@@ -321,11 +352,16 @@ export type Database = {
         }
         Returns: Json
       }
+      save_topic_activity_progress: {
+        Args: { p_activity_id: number; p_pass?: string; p_score?: number }
+        Returns: Json
+      }
       save_topic_progress: {
         Args: {
           p_accuracy?: number
           p_completed?: boolean
           p_lesson_id: number
+          p_pass?: string
           p_step: number
           p_total: number
           p_words?: Json
@@ -333,6 +369,14 @@ export type Database = {
         Returns: Json
       }
       set_push_prefs: { Args: { p_replies: boolean }; Returns: Json }
+      start_topic_activity_ad_pass: {
+        Args: { p_activity_id: number; p_guest_key?: string }
+        Returns: Json
+      }
+      start_topic_ad_pass: {
+        Args: { p_guest_key?: string; p_lesson_id: number }
+        Returns: Json
+      }
       submit_answer: {
         Args: {
           p_explanation?: string
@@ -346,7 +390,24 @@ export type Database = {
         Args: { p_entitlements: Json; p_event_id: string; p_user_id: string }
         Returns: Json
       }
+      talk_ai_end: {
+        Args: { p_session_id: string; p_user_id: string }
+        Returns: Json
+      }
+      talk_ai_refund: {
+        Args: { p_session_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      talk_ai_start: {
+        Args: { p_activity_id: number; p_locale?: string; p_user_id: string }
+        Returns: Json
+      }
+      talk_ai_turn: {
+        Args: { p_session_id: string; p_user_id: string }
+        Returns: Json
+      }
       toggle_like: { Args: { p_answer_id: number }; Returns: Json }
+      topic_ad_passes_left: { Args: { p_guest_key?: string }; Returns: number }
       translate_jobs: {
         Args: { p_force?: boolean; p_lesson_id: number; p_locales?: string[] }
         Returns: Json
@@ -354,6 +415,10 @@ export type Database = {
       translate_save_card: {
         Args: { p_card_id: number; p_content: Json; p_locale: string }
         Returns: Json
+      }
+      translate_save_topic_activity: {
+        Args: { p_activity_id: number; p_locale: string; p_strings: Json }
+        Returns: undefined
       }
       translate_save_topic_word: {
         Args: {
@@ -371,6 +436,15 @@ export type Database = {
           p_locale: string
           p_meaning: string
           p_vocab_item_id: number
+        }
+        Returns: Json
+      }
+      translate_topic_activity_jobs: {
+        Args: {
+          p_activity_id?: number
+          p_force?: boolean
+          p_locales?: string[]
+          p_topic_id?: number
         }
         Returns: Json
       }

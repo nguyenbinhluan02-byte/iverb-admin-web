@@ -17,6 +17,11 @@ export interface AppConfig {
   verb_detail_interstitial_every: number
   answer_trial_days: number
   lesson_preview_cards: number
+  // Talk with AI (BE TASK-088)
+  talk_ai_enabled: number
+  talk_ai_free_total: number
+  talk_ai_premium_daily: number
+  talk_ai_max_turns: number
   privacy_url: string
   terms_url: string
   latest_version: string

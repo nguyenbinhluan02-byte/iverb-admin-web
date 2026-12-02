@@ -26,9 +26,9 @@ import {
   type ActivityDraft,
   type TopicActivity,
 } from '@/services/topicActivities'
-import { ActivityEditor } from './ActivityEditor'
+import { ActivityEditor, type PickableWord } from './ActivityEditor'
 import { ActivityTranslations } from './ActivityTranslations'
-import { blankContent, cleanContent, contentProblems, type ActivityKind, type PhraseContent } from './activityModel'
+import { activityMeta, blankContent, cleanContent, contentProblems, type ActivityKind } from './activityModel'
 import { btnBrand, btnDark, btnOutline } from './buttons'
 import { BulkModal, IconField, IconGeneratorModal, TopicIcon } from './parts'
 import { blankWord, lessonPayload, plainExample, TOPIC_COLORS } from './topicsModel'
@@ -38,10 +38,14 @@ import { WordDrawer } from './WordDrawer'
 // Topic editor (design Quiz Admin v3 → Topics → topic): settings, lessons,
 // words of the selected lesson; word drawer; AI icons; bulk images / translations.
 // TASK-050: Useful phrases sets + dialogue (design "Admin Topic Practice").
+// TASK-052: Talk with AI role-plays (kind 'ai'), same list + editor.
 
 const draftOfActivity = (a: TopicActivity): ActivityDraft => ({
   id: a.id, kind: a.kind, title: a.title, emoji: a.emoji, is_free: a.is_free, content: structuredClone(a.content), audio: a.audio,
 })
+
+const KIND_SAVED: Record<ActivityKind, string> = { phrases: 'Phrase set saved', dialogue: 'Dialogue saved', ai: 'AI role-play saved' }
+const KIND_EMOJI: Record<ActivityKind, string> = { phrases: '💬', dialogue: '🗣️', ai: '🤖' }
 
 const inputCls = 'w-full rounded-[10px] border border-line-strong bg-card px-3 py-2.5 text-sm text-ink'
 const label = 'text-xs font-bold text-muted'
@@ -102,6 +106,15 @@ export function TopicEditorPage() {
   const topicDirty = JSON.stringify(draft) !== JSON.stringify(draftOf(topic))
   const sets = activities.filter((a) => a.kind === 'phrases')
   const dialogues = activities.filter((a) => a.kind === 'dialogue')
+  const aiTalks = activities.filter((a) => a.kind === 'ai')
+  // saved words of the topic's lessons (vocab ids) for an AI role-play to practise (TASK-089)
+  const topicWords: PickableWord[] = []
+  for (const l of topic.lessons) {
+    for (const w of l.words) {
+      if (w.id && !topicWords.some((x) => x.id === w.id)) topicWords.push({ id: w.id, word: w.word, meaning: w.meaning, lesson: l.title })
+    }
+  }
+  const countOf = (kind: ActivityKind) => (kind === 'phrases' ? sets : kind === 'ai' ? aiTalks : dialogues).length
   const actRow = typeof actId === 'number' ? activities.find((a) => a.id === actId) : undefined
   const actProblems = act ? contentProblems(act.kind, act.content) : []
 
@@ -121,7 +134,7 @@ export function TopicEditorPage() {
       const saved = d.id ?? Math.max(...rows.filter((r) => r.kind === d.kind).map((r) => r.id))
       setActDirty(false)
       setActId(saved)
-      if (!quiet) toast.success(d.kind === 'phrases' ? 'Phrase set saved' : 'Dialogue saved')
+      if (!quiet) toast.success(KIND_SAVED[d.kind])
       return saved
     } catch (e) {
       toast.error(errorMessage(e))
@@ -156,12 +169,12 @@ export function TopicEditorPage() {
     } catch {
       return
     }
-    const n = kind === 'phrases' ? sets.length : dialogues.length
+    const n = countOf(kind)
     setAct({
       kind,
-      title: kind === 'phrases' ? `Phrase set ${n + 1}` : 'Dialogue',
+      title: kind === 'phrases' ? `Phrase set ${n + 1}` : kind === 'ai' ? 'Talk with AI' : 'Dialogue',
       emoji: null,
-      // sets 1–3 free by default; a new dialogue starts Premium (admin can make it free)
+      // sets 1–3 free by default; a new dialogue / AI role-play starts Premium (admin can make it free)
       is_free: kind === 'phrases' && n < 3,
       content: blankContent(kind),
       audio: {},
@@ -367,7 +380,7 @@ export function TopicEditorPage() {
           {!lessons.length && <p className="px-4 py-6 text-center text-sm text-muted">No lessons yet.</p>}
 
           {/* Useful phrases + Practice (TASK-050) */}
-          {([['phrases', 'Useful phrases', sets], ['dialogue', 'Practice · dialogue', dialogues]] as const).map(([kind, title, rows]) => (
+          {([['phrases', 'Useful phrases', sets], ['dialogue', 'Practice · dialogue', dialogues], ['ai', 'Talk with AI', aiTalks]] as const).map(([kind, title, rows]) => (
             <div key={kind}>
               <div className="flex items-center justify-between border-t border-line bg-page/60 px-4 py-2.5">
                 <span className="text-xs font-extrabold tracking-[.05em] text-muted uppercase">{title} · {rows.length}</span>
@@ -376,14 +389,12 @@ export function TopicEditorPage() {
               {rows.map((a, i) => {
                 const on = a.id === actId
                 const noAudio = !Object.keys(a.audio).length
-                const meta = kind === 'phrases'
-                  ? `${(a.content as PhraseContent).fills.length + 1} phrases · ${(a.content as PhraseContent).steps.length} exercises`
-                  : `${'turns' in a.content ? a.content.turns.length : 0} turns`
+                const meta = activityMeta(kind, a.content)
                 return (
                   <button key={a.id} type="button" onClick={() => openActivity(a)}
                     className={`flex w-full items-center gap-2.5 border-t border-line px-4 py-2.5 text-left ${on ? 'bg-brand/6 shadow-[inset_3px_0_0_#F2711C]' : 'hover:bg-hover'}`}>
                     <span className="w-4 text-xs font-extrabold text-subtle">{i + 1}</span>
-                    <span className="flex size-7 items-center justify-center rounded-lg bg-page text-[15px]">{a.emoji ?? (kind === 'phrases' ? '💬' : '🗣️')}</span>
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-page text-[15px]">{a.emoji ?? KIND_EMOJI[kind]}</span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-sm font-extrabold">{a.title}</span>
                       <span className={`text-xs ${noAudio || a.locales_done < 24 ? 'text-brand-deeper' : 'text-muted'}`}>
@@ -405,7 +416,7 @@ export function TopicEditorPage() {
               )}
             </div>
           ))}
-          <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-subtle">Free or Premium is set per item. New phrase sets 1–3 start free; a new dialogue starts Premium.</p>
+          <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-subtle">Free or Premium is set per item. New phrase sets 1–3 start free; a new dialogue or AI role-play starts Premium. A Premium AI role-play never opens with an ad.</p>
         </div>
 
         {act && (
@@ -418,7 +429,8 @@ export function TopicEditorPage() {
             onMove={shiftActivity}
             onDelete={removeActivity}
             canUp={!!actRow && actRow.position > 0}
-            canDown={!!actRow && actRow.position < (actRow.kind === 'phrases' ? sets.length : dialogues.length) - 1}
+            canDown={!!actRow && actRow.position < countOf(actRow.kind) - 1}
+            topicWords={topicWords}
           />
         )}
 

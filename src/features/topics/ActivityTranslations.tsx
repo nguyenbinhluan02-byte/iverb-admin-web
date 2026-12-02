@@ -7,7 +7,7 @@ import { LOCALES } from '@/services/topics'
 import { translateActivity, useActivityTranslations, useSaveActivityTranslation } from '@/services/topicActivities'
 import { btnBrand, btnOutline } from './buttons'
 
-// Translations of a phrase set / dialogue (design "Admin Topic Practice" ③):
+// Translations of a phrase set / dialogue / AI role-play (design "Admin Topic Practice" ③):
 // 24 languages on the left, every English string → its translation on the right.
 
 export function ActivityTranslations({

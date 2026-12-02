@@ -1,25 +1,35 @@
-import { ChevronDown, ChevronUp, Globe, Plus, Trash2, X } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronDown, ChevronUp, Globe, Plus, Search, Trash2, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Segmented } from '@/components/Segmented'
 import type { ActivityDraft } from '@/services/topicActivities'
 import {
+  AI_LEVELS,
+  AI_VOICES,
   audioTexts,
+  blankMission,
   blankStep,
+  MAX_AI_WORDS,
   setAnswer,
   STEP_TYPES,
+  type AiContent,
+  type AiLevel,
   type ChoiceStep,
   type DialogueContent,
   type DialogueTurn,
   type PhraseContent,
   type PhraseStep,
+  type Voice,
 } from './activityModel'
 import { btnOutline } from './buttons'
 
-// Phrase set / dialogue editor (design "Admin Topic Practice" ①②, 2026-12-02).
+// Phrase set / dialogue / AI role-play (TASK-052) editor (design "Admin Topic Practice" ①②, 2026-12-02).
 // Edits a draft; the page saves it (audio for new sentences is made on save).
 
 const inputCls = 'w-full rounded-[10px] border border-line-strong bg-card px-3 py-2 text-sm text-ink'
 const label = 'text-xs font-bold text-muted'
+/** A word of this topic's lessons that an AI role-play can practise (TASK-089). */
+export type PickableWord = { id: number; word: string; meaning: string; lesson: string }
+
 const iconBtn = 'flex size-7 items-center justify-center rounded-lg border border-line-strong bg-card disabled:opacity-40'
 
 export function ActivityEditor({
@@ -32,6 +42,7 @@ export function ActivityEditor({
   onDelete,
   canUp,
   canDown,
+  topicWords = [],
 }: {
   draft: ActivityDraft
   onChange: (d: ActivityDraft) => void
@@ -42,8 +53,8 @@ export function ActivityEditor({
   onDelete: () => void
   canUp: boolean
   canDown: boolean
+  topicWords?: PickableWord[]
 }) {
-  const phrases = draft.kind === 'phrases'
   const texts = audioTexts(draft.kind, draft.content)
   const withAudio = texts.filter(([t]) => draft.audio[t]).length
   const set = (p: Partial<ActivityDraft>) => onChange({ ...draft, ...p })
@@ -82,9 +93,20 @@ export function ActivityEditor({
             {problems.length > 6 && <li>+ {problems.length - 6} more</li>}
           </ul>
         )}
-        {phrases
-          ? <PhraseFields c={draft.content as PhraseContent} onChange={(content) => set({ content })} />
-          : <DialogueFields c={draft.content as DialogueContent} onChange={(content) => set({ content })} />}
+        {draft.kind === 'phrases' ? (
+          <PhraseFields c={draft.content as PhraseContent} onChange={(content) => set({ content })} />
+        ) : draft.kind === 'ai' ? (
+          <AiFields c={draft.content as AiContent} topicWords={topicWords} onChange={(content) => {
+            // another voice: the opening line is recorded again on save
+            const old = draft.content as AiContent
+            const audio = content.voice !== old.voice
+              ? Object.fromEntries(Object.entries(draft.audio).filter(([t]) => t !== old.opening))
+              : draft.audio
+            set({ content, audio })
+          }} />
+        ) : (
+          <DialogueFields c={draft.content as DialogueContent} onChange={(content) => set({ content })} />
+        )}
       </div>
     </div>
   )
@@ -280,5 +302,133 @@ function DialogueFields({ c, onChange }: { c: DialogueContent; onChange: (c: Dia
         </Card>
       ))}
     </>
+  )
+}
+
+const selectCls = 'h-[38px] rounded-[10px] border border-line-strong bg-card px-2 text-sm font-bold text-ink'
+
+function AiFields({ c, onChange, topicWords }: { c: AiContent; onChange: (c: AiContent) => void; topicWords: PickableWord[] }) {
+  const set = (p: Partial<AiContent>) => onChange({ ...c, ...p })
+  const setMission = (i: number, p: Partial<AiContent['missions'][number]>) =>
+    set({ missions: c.missions.map((m, k) => (k === i ? { ...m, ...p } : m)) })
+  return (
+    <>
+      <label className="flex flex-col gap-1.5"><span className={label}>Scenario · what the learner is doing, e.g. “You are at a café. Order lunch.” English; translated</span>
+        <textarea className={`${inputCls} min-h-14`} value={c.scenario} maxLength={300} onChange={(e) => set({ scenario: e.target.value })} /></label>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-3">
+        <label className="flex flex-col gap-1.5"><span className={label}>AI name</span>
+          <input className={inputCls} value={c.other} maxLength={30} placeholder="Tom" onChange={(e) => set({ other: e.target.value })} /></label>
+        <label className="flex flex-col gap-1.5"><span className={label}>AI role</span>
+          <input className={inputCls} value={c.other_role} maxLength={40} placeholder="waiter" onChange={(e) => set({ other_role: e.target.value })} /></label>
+        <label className="flex flex-col gap-1.5"><span className={label}>Emoji</span>
+          <input className={`${inputCls} text-center`} value={c.other_emoji ?? ''} maxLength={16} onChange={(e) => set({ other_emoji: e.target.value })} /></label>
+        <label className="flex flex-col gap-1.5"><span className={label}>Level</span>
+          <select aria-label="Level" className={selectCls} value={c.level ?? 'A2'} onChange={(e) => set({ level: e.target.value as AiLevel })}>
+            {AI_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+          </select></label>
+        <label className="flex flex-col gap-1.5"><span className={label}>Voice</span>
+          <select aria-label="Voice" className={selectCls} value={c.voice ?? 'uk-m'} onChange={(e) => set({ voice: e.target.value as Voice })}>
+            {AI_VOICES.map((v) => <option key={v.value} value={v.value}>{v.label}</option>)}
+          </select></label>
+      </div>
+      <label className="flex flex-col gap-1.5"><span className={label}>Opening line · the AI says it first (recorded on save)</span>
+        <input className={inputCls} value={c.opening} maxLength={200} placeholder="Hi there! What can I get you?" onChange={(e) => set({ opening: e.target.value })} /></label>
+      <label className="flex flex-col gap-1.5">
+        <span className={label}>Hidden details for the AI · optional, up to 1500 characters</span>
+        <textarea className={`${inputCls} min-h-24`} value={c.setting ?? ''} maxLength={1500}
+          placeholder={'Menu: tomato soup £4, chicken sandwich £6, apple juice £2.\nThe kitchen closes at 3 pm.'}
+          onChange={(e) => set({ setting: e.target.value })} />
+        <span className="text-xs text-subtle">Only the AI reads this (menu, prices, rules) so it stays in role. Learners never see it and it is not translated. {(c.setting ?? '').length}/1500</span>
+      </label>
+
+      <AiWords c={c} onChange={onChange} topicWords={topicWords} />
+
+      <div className="mt-1 flex items-center justify-between">
+        <span className="text-[15px] font-extrabold">Missions · {c.missions.length}</span>
+        {c.missions.length < 4 && (
+          <button type="button" className={`${btnOutline} px-2.5 py-1.5`} onClick={() => set({ missions: [...c.missions, blankMission()] })}><Plus size={14} />Mission</button>
+        )}
+      </div>
+      {c.missions.map((m, i) => (
+        <Card key={i} title={`Mission ${i + 1}`}
+          onUp={i ? () => set({ missions: moveIn(c.missions, i, -1) }) : undefined}
+          onDown={i < c.missions.length - 1 ? () => set({ missions: moveIn(c.missions, i, 1) }) : undefined}
+          onDelete={() => set({ missions: c.missions.filter((_, k) => k !== i) })}>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
+            <label className="flex flex-col gap-1.5"><span className={label}>Goal · shown to the learner; translated</span>
+              <input className={inputCls} value={m.goal} maxLength={80} placeholder="Order a drink" onChange={(e) => setMission(i, { goal: e.target.value })} /></label>
+            <label className="flex flex-col gap-1.5"><span className={label}>Hint · an example sentence</span>
+              <input className={inputCls} value={m.hint} maxLength={120} placeholder="Can I have an apple juice, please?" onChange={(e) => setMission(i, { hint: e.target.value })} /></label>
+          </div>
+        </Card>
+      ))}
+    </>
+  )
+}
+
+/** "Words to practise": picked from the words of this topic's lessons (TASK-089). */
+function AiWords({ c, onChange, topicWords }: { c: AiContent; onChange: (c: AiContent) => void; topicWords: PickableWord[] }) {
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const ids = c.words ?? []
+  const byId = useMemo(() => new Map(topicWords.map((w) => [w.id, w])), [topicWords])
+  const full = ids.length >= MAX_AI_WORDS
+  const matches = topicWords
+    .filter((w) => !ids.includes(w.id))
+    .filter((w) => { const t = q.trim().toLowerCase(); return !t || w.word.toLowerCase().includes(t) || w.meaning.toLowerCase().includes(t) })
+    .slice(0, 30)
+  const setWords = (words: number[]) => onChange({ ...c, words })
+  const add = (id: number) => { setWords([...ids, id]); setQ('') }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-line p-3.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[15px] font-extrabold">Words to practise · {ids.length}/{MAX_AI_WORDS}</span>
+        <span className="text-xs text-subtle">Optional · from this topic’s lessons</span>
+      </div>
+      <p className="text-xs leading-relaxed text-subtle">Shown to learners before they start; the AI uses these words often. The AI keeps to this topic’s lesson words + simple English.</p>
+      {ids.length > 0 && (
+        <div className="flex flex-col gap-1">
+          {ids.map((id, k) => {
+            const w = byId.get(id)
+            return (
+              <div key={id} className="flex items-center gap-2 rounded-lg bg-page px-2.5 py-1.5 text-[13px]">
+                <span className="w-4 text-xs font-extrabold text-subtle">{k + 1}</span>
+                <span className="font-extrabold">{w?.word ?? `#${id}`}</span>
+                <span className="min-w-0 flex-1 truncate text-muted">{w ? `${w.meaning}${w.lesson ? ` · ${w.lesson}` : ''}` : 'not in this topic’s lessons'}</span>
+                <button type="button" className={iconBtn} aria-label={`Move ${w?.word ?? id} up`} disabled={!k} onClick={() => setWords(moveIn(ids, k, -1))}><ChevronUp size={13} /></button>
+                <button type="button" className={iconBtn} aria-label={`Move ${w?.word ?? id} down`} disabled={k === ids.length - 1} onClick={() => setWords(moveIn(ids, k, 1))}><ChevronDown size={13} /></button>
+                <button type="button" className={`${iconBtn} text-red-text`} aria-label={`Remove ${w?.word ?? id}`} onClick={() => setWords(ids.filter((x) => x !== id))}><X size={13} /></button>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      {!full && (
+        <div className="relative">
+          <Search size={14} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle" />
+          <input value={q} aria-label="Find a word of this topic"
+            placeholder={topicWords.length ? 'Find a word of this topic' : 'No saved words in this topic’s lessons yet'}
+            disabled={!topicWords.length}
+            onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && matches[0]) { e.preventDefault(); add(matches[0].id) } }}
+            className={`${inputCls} pl-8`} />
+          {open && matches.length > 0 && (
+            <ul className="absolute z-10 mt-1 max-h-64 w-full overflow-auto rounded-[10px] border border-line-strong bg-card py-1 shadow-[0_8px_24px_rgba(0,0,0,0.07)]">
+              {matches.map((w) => (
+                <li key={w.id}>
+                  <button type="button" onMouseDown={(e) => { e.preventDefault(); add(w.id) }}
+                    className="flex w-full items-baseline gap-2 px-3 py-1.5 text-left text-[13px] hover:bg-hover">
+                    <span className="font-extrabold">{w.word}</span>
+                    <span className="min-w-0 flex-1 truncate text-muted">{w.meaning}</span>
+                    <span className="text-xs text-subtle">{w.lesson}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
   )
 }
