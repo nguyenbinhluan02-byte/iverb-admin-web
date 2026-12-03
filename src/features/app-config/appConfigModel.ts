@@ -201,6 +201,23 @@ export const GROUPS: ConfigGroup[] = [
     ],
   },
   {
+    // TASK-054 (BE TASK-092): spoken Topics dialogues
+    title: 'Topics dialogue',
+    sub: 'Learners say each reply out loud.',
+    fields: [
+      {
+        kind: 'number',
+        key: 'dialogue_speak_pass',
+        label: 'Words to say right',
+        help: 'Share of the right reply’s words the learner must say for the reply to count.',
+        min: 30,
+        max: 100,
+        unit: () => '%',
+        note: (n) => (n === 100 ? 'Every word of the reply' : `At least ${n}% of the reply’s words`),
+      },
+    ],
+  },
+  {
     // TASK-052 (BE TASK-088): spoken role-play with an AI in Topics
     title: 'Talk with AI',
     sub: 'Spoken role-plays with an AI in Topics. A conversation counts once the learner sends the first message.',

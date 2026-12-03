@@ -25,6 +25,8 @@ export interface AppConfig {
   // rewarded ad for one more conversation (BE TASK-091)
   talk_ai_ad_enabled: number
   talk_ai_ad_daily: number
+  // spoken dialogues: % of the right reply's words to say (BE TASK-092)
+  dialogue_speak_pass: number
   privacy_url: string
   terms_url: string
   latest_version: string

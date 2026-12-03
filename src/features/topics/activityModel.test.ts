@@ -85,7 +85,9 @@ describe('translatedStrings', () => {
       'What would you like?', 'I’d like ___, please.', 'More polite than “I want”.', 'a cup of tea', 'some water',
       '*I’d like* a cup of tea, please.', '“I like” is general.', 'I’d like some water, please.', 'I’d like a cup of tea, please.',
     ])
-    expect(translatedStrings('dialogue', dialogue)).toEqual(['Order a coffee.', 'Hi!', 'Not English.', 'To go?', 'Means leave!'])
+    expect(translatedStrings('dialogue', dialogue)).toEqual([
+      'Order a coffee.', 'Hi!', 'Hi, a latte, please.', 'Not English.', 'To go?', 'Yes, to go, please.', 'Means leave!',
+    ])
   })
 })
 

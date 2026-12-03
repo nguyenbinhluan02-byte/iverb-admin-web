@@ -80,6 +80,14 @@ describe('appConfigModel', () => {
     expect((field('talk_ai_ad_enabled') as ToggleField).note(true)).toBe('On · ad for one more conversation')
   })
 
+  it('dialogue speak pass: server range (TASK-054)', () => {
+    const pass = field('dialogue_speak_pass') as NumberField
+    expect([pass.min, pass.max]).toEqual([30, 100])
+    expect(fieldError(pass, 20)).toBe('Use a number from 30 to 100')
+    expect(pass.note(60)).toBe('At least 60% of the reply’s words')
+    expect(pass.note(100)).toBe('Every word of the reply')
+  })
+
   it('number input keeps digits and clamps', () => {
     expect(parseNumberInput('', lessons)).toBe(0)
     expect(parseNumberInput('7a', lessons)).toBe(7)
