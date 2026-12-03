@@ -88,6 +88,13 @@ describe('appConfigModel', () => {
     expect(pass.note(100)).toBe('Every word of the reply')
   })
 
+  it('dialogue AI check toggle (TASK-055)', () => {
+    const ai = field('dialogue_ai_check') as ToggleField
+    expect(ai.kind).toBe('toggle')
+    expect(ai.note(true)).toBe('On · checked by meaning')
+    expect(ai.note(false)).toBe('Off · word matching on the phone')
+  })
+
   it('number input keeps digits and clamps', () => {
     expect(parseNumberInput('', lessons)).toBe(0)
     expect(parseNumberInput('7a', lessons)).toBe(7)
