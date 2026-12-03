@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type CompressOptions, compressImage } from '@/lib/image'
 import { supabase } from '@/lib/supabase'
 import type { AudioMeta, PartOfSpeech, TranslateResult } from './lessons'
-import { generateWordImage, speakWord } from './lessons'
+import { generateWordImage, speakWord, uploadLessonMedia } from './lessons'
 
 // Topics admin (backend iverb-supabase TASK-078, docs/solutions/topics.md §5–6).
 
@@ -203,6 +204,29 @@ export async function generateIcon(input: { title: string; prompt: string; style
   })
   if (error) throw await mediaError(error)
   return (data as { urls: string[] }).urls
+}
+
+// TASK-056: pictures sized for where the app shows them (user 2026-12-03: light,
+// fast to load). Scene: intro background ~360×180 pt → 1280 px wide, ~60–120 KB.
+// Avatar: 74 pt circle → 384×384, ~15–30 KB.
+export const SCENE_IMAGE: CompressOptions = { maxEdge: 1280, quality: 0.75 }
+export const AVATAR_IMAGE: CompressOptions = { maxEdge: 384, quality: 0.8, square: true }
+
+/** AI avatar options for a dialogue / Talk with AI character (admin-lesson-media `{avatar}`, BE TASK-094). */
+export async function generateAvatar(input: { name: string; role?: string; hint?: string; n?: number }) {
+  const { data, error } = await supabase.functions.invoke('admin-lesson-media', {
+    body: { avatar: { ...input, n: input.n ?? 2 } },
+  })
+  if (error) throw await mediaError(error)
+  return (data as { urls: string[] }).urls
+}
+
+/** The chosen AI avatar (1024 px) shrunk to AVATAR_IMAGE and uploaded; its url. */
+export async function saveAvatarFrom(url: string) {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error('Could not load the image. Try again.')
+  const small = await compressImage(Object.assign(await res.blob(), { name: 'avatar' }), AVATAR_IMAGE)
+  return (await uploadLessonMedia(small.file)).url
 }
 
 async function mediaError(error: unknown): Promise<Error> {
