@@ -294,7 +294,7 @@ function DialogueFields({ c, onChange }: { c: DialogueContent; onChange: (c: Dia
           <span className="text-sm text-subtle">The place of the dialogue (e.g. inside a café), shown behind the two people on the intro. Wide, at least 1000×500, no text. Saved 1280 px wide (~100 KB). Empty: plain background.</span>
         </div>
       </div>
-      <AvatarField url={c.other_image ?? null} onChange={(u) => set({ other_image: u })} name={c.other} />
+      <AvatarField url={c.other_image ?? null} onChange={(u) => set({ other_image: u })} name={c.other} voice="uk-m" />
       <div className="flex flex-col gap-2"><span className={label}>Phrases you’ll use · up to 5, shown on the intro</span>
         <Chips items={c.phrases ?? []} max={5} placeholder="Add a phrase, Enter" onChange={(phrases) => set({ phrases })} /></div>
       <div className="mt-1 flex items-center justify-between">
@@ -344,7 +344,7 @@ function AiFields({ c, onChange, topicWords }: { c: AiContent; onChange: (c: AiC
             {AI_VOICES.map((v) => <option key={v.value} value={v.value}>{v.label}</option>)}
           </select></label>
       </div>
-      <AvatarField url={c.other_image ?? null} onChange={(u) => set({ other_image: u })} name={c.other} role={c.other_role} />
+      <AvatarField url={c.other_image ?? null} onChange={(u) => set({ other_image: u })} name={c.other} role={c.other_role} voice={c.voice ?? 'uk-m'} />
       <label className="flex flex-col gap-1.5"><span className={label}>Opening line · the AI says it first (recorded on save)</span>
         <input className={inputCls} value={c.opening} maxLength={200} placeholder="Hi there! What can I get you?" onChange={(e) => set({ opening: e.target.value })} /></label>
       <label className="flex flex-col gap-1.5">

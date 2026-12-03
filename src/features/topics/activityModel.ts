@@ -263,3 +263,14 @@ export function translatedStrings(kind: ActivityKind, c: ActivityContent): strin
   }
   return out
 }
+
+/**
+ * Look sent to "Generate with AI" for a character avatar (TASK-057): the
+ * character's voice decides man / woman, so face and voice match. A dialogue's
+ * other person always speaks with uk-m.
+ */
+export function avatarHint(voice: Voice, look: string): string {
+  const who = voice === 'uk-f' ? 'a woman' : 'a man'
+  const rest = look.trim()
+  return rest ? `${who}, ${rest}` : who
+}
