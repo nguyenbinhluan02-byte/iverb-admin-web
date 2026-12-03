@@ -206,10 +206,18 @@ export const GROUPS: ConfigGroup[] = [
     sub: 'Learners say each reply out loud.',
     fields: [
       {
+        // TASK-055 (BE TASK-093)
+        kind: 'toggle',
+        key: 'dialogue_ai_check',
+        label: 'AI checks spoken replies',
+        help: 'AI accepts any reply that answers the other person, even in other words; grammar mistakes pass with a corrected version. Off: the app matches the words of the right reply. Guests always use word matching.',
+        note: (on) => (on ? 'On · checked by meaning' : 'Off · word matching on the phone'),
+      },
+      {
         kind: 'number',
         key: 'dialogue_speak_pass',
-        label: 'Words to say right',
-        help: 'Share of the right reply’s words the learner must say for the reply to count.',
+        label: 'Words to say right (word matching)',
+        help: 'Share of the right reply’s words the learner must say for the reply to count, when AI checking is off, fails or the learner is a guest.',
         min: 30,
         max: 100,
         unit: () => '%',

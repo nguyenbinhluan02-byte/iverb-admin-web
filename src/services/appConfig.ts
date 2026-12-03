@@ -27,6 +27,8 @@ export interface AppConfig {
   talk_ai_ad_daily: number
   // spoken dialogues: % of the right reply's words to say (BE TASK-092)
   dialogue_speak_pass: number
+  // spoken dialogues checked by AI, 0/1 (BE TASK-093)
+  dialogue_ai_check: number
   privacy_url: string
   terms_url: string
   latest_version: string
