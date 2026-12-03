@@ -71,6 +71,12 @@ describe('cleanContent', () => {
     expect(cleanContent('dialogue', { ...dialogue, scene_image: null })).not.toHaveProperty('scene_image')
     expect(translatedStrings('dialogue', { ...dialogue, scene_image: url })).not.toContain(url)
   })
+  it('keeps the character avatar for dialogue and ai (TASK-056)', () => {
+    const url = 'https://x.supabase.co/storage/v1/object/public/lesson-media/a.webp'
+    expect(cleanContent('dialogue', { ...dialogue, other_image: url })).toMatchObject({ other_image: url })
+    expect(cleanContent('ai', { ...ai, other_image: url })).toMatchObject({ other_image: url })
+    expect(cleanContent('ai', { ...ai, other_image: null })).not.toHaveProperty('other_image')
+  })
 })
 
 describe('audioTexts', () => {

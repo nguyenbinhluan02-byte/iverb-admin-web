@@ -1,7 +1,7 @@
 import { ImagePlus, Loader2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { compressImage } from '@/lib/image'
+import { type CompressOptions, compressImage } from '@/lib/image'
 import { uploadLessonMedia } from '@/services/lessons'
 
 // Drop or click to add an image (cover / word image) → lesson-media bucket.
@@ -16,6 +16,8 @@ export function ImageDrop({
   disabled,
   className,
   minSize,
+  compress,
+  round,
 }: {
   url: string | null
   onChange: (url: string | null) => void
@@ -24,6 +26,10 @@ export function ImageDrop({
   className: string
   /** Warn (still upload) when the picture is smaller. */
   minSize?: { width: number; height: number }
+  /** TASK-056: size / quality / square crop for where it is shown. */
+  compress?: CompressOptions
+  /** Round preview (avatars). */
+  round?: boolean
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
@@ -37,7 +43,7 @@ export function ImageDrop({
     }
     setBusy(true)
     try {
-      const small = await compressImage(file)
+      const small = await compressImage(file, compress)
       if (minSize && (small.width < minSize.width || small.height < minSize.height)) {
         toast.warning(
           `This image is ${small.width}×${small.height}. Use at least ${minSize.width}×${minSize.height} so it stays sharp.`,
@@ -53,7 +59,7 @@ export function ImageDrop({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[10px] ${className} ${
+      className={`relative overflow-hidden ${round ? 'rounded-full' : 'rounded-[10px]'} ${className} ${
         url ? '' : `border-[1.5px] border-dashed ${over ? 'border-brand bg-brand-tint' : 'border-line-strong bg-page'}`
       }`}
       onDragOver={(e) => {
