@@ -1,6 +1,6 @@
 # TASK-055: Công tắc "AI checks spoken replies" (Dialogue nói)
 
-- **Status:** in-progress
+- **Status:** done
 - **Created:** 2026-12-03
 - **Branch:** feat/task-055-dialogue-ai-check
 
@@ -17,7 +17,7 @@ BE TASK-093: AI chấm câu nói trong Dialogue theo ý (user 2026-12-03). Admin
 ## Checklist
 - [x] Field + type + test
 - [x] yarn build / lint / test (159/159)
-- [ ] BE TASK-093 merge + db push Dev
+- [x] BE TASK-093 merge + db push Dev
 
 ## File dự kiến thay đổi
 - `src/features/app-config/appConfigModel.ts`, `src/services/appConfig.ts`, tests

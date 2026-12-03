@@ -20,6 +20,7 @@ import {
   type PhraseStep,
   type Voice,
 } from './activityModel'
+import { ImageDrop } from '../week-editor/ImageDrop'
 import { btnOutline } from './buttons'
 
 // Phrase set / dialogue / AI role-play (TASK-052) editor (design "Admin Topic Practice" ①②, 2026-12-02).
@@ -281,6 +282,15 @@ function DialogueFields({ c, onChange }: { c: DialogueContent; onChange: (c: Dia
           <input className={inputCls} value={c.other} maxLength={30} placeholder="BARISTA" onChange={(e) => set({ other: e.target.value })} /></label>
         <label className="flex flex-col gap-1.5"><span className={label}>Emoji</span>
           <input className={`${inputCls} text-center`} value={c.other_emoji ?? ''} maxLength={16} onChange={(e) => set({ other_emoji: e.target.value })} /></label>
+      </div>
+      {/* TASK-056: picture of the place, behind the two people on the intro */}
+      <div className="flex items-start gap-4">
+        <ImageDrop url={c.scene_image ?? null} onChange={(u) => set({ scene_image: u })} placeholder="Drop or click"
+          className="aspect-[2/1] w-[280px] shrink-0" minSize={{ width: 1000, height: 500 }} />
+        <div className="flex flex-col gap-1.5 pt-1">
+          <span className={label}>Scene picture · optional</span>
+          <span className="text-sm text-subtle">The place of the dialogue (e.g. inside a café), shown behind the two people on the intro. Wide, at least 1000×500, no text. Empty: plain background.</span>
+        </div>
       </div>
       <div className="flex flex-col gap-2"><span className={label}>Phrases you’ll use · up to 5, shown on the intro</span>
         <Chips items={c.phrases ?? []} max={5} placeholder="Add a phrase, Enter" onChange={(phrases) => set({ phrases })} /></div>

@@ -12,7 +12,15 @@ export type SentenceStep = { type: 'build' | 'type'; sentence: string; extra?: s
 export type PhraseStep = ChoiceStep | SentenceStep
 export type PhraseContent = { ask: string; pattern: string; tip?: string; fills: string[]; steps: PhraseStep[] }
 export type DialogueTurn = { them: string; options: string[]; answer: number; why?: (string | null)[] }
-export type DialogueContent = { scenario: string; other: string; other_emoji?: string; phrases?: string[]; turns: DialogueTurn[] }
+export type DialogueContent = {
+  scenario: string
+  other: string
+  other_emoji?: string
+  /** TASK-056 (BE TASK-094): picture of the place behind the two people on the intro; https url. */
+  scene_image?: string | null
+  phrases?: string[]
+  turns: DialogueTurn[]
+}
 export type AiMission = { goal: string; hint: string }
 export type AiLevel = 'A1' | 'A2' | 'B1' | 'B2'
 export type AiContent = {
@@ -187,6 +195,7 @@ export function cleanContent(kind: ActivityKind, c: ActivityContent): ActivityCo
   const d = c as DialogueContent
   return {
     scenario: d.scenario.trim(), other: d.other.trim(), ...(d.other_emoji?.trim() ? { other_emoji: d.other_emoji.trim() } : {}),
+    ...(d.scene_image ? { scene_image: d.scene_image } : {}),
     phrases: (d.phrases ?? []).map((x) => x.trim()).filter(Boolean),
     turns: d.turns.map((t) => ({ ...t, them: t.them.trim(), options: t.options.map((o) => o.trim()), why: why(t.why, t.answer) })),
   }

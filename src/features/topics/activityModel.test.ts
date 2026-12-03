@@ -65,6 +65,12 @@ describe('cleanContent', () => {
     expect(c.steps[1]).toMatchObject({ why: [null, null] })
     expect(c.steps[2]).toMatchObject({ extra: ['want'] })
   })
+  it('keeps the dialogue scene picture only when set (TASK-056)', () => {
+    const url = 'https://x.supabase.co/storage/v1/object/public/lesson-media/cafe.webp'
+    expect(cleanContent('dialogue', { ...dialogue, scene_image: url })).toMatchObject({ scene_image: url })
+    expect(cleanContent('dialogue', { ...dialogue, scene_image: null })).not.toHaveProperty('scene_image')
+    expect(translatedStrings('dialogue', { ...dialogue, scene_image: url })).not.toContain(url)
+  })
 })
 
 describe('audioTexts', () => {
