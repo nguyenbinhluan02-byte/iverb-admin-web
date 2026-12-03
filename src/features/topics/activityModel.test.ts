@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   activityMeta,
+  avatarHint,
   audioTexts,
   blankContent,
   cleanContent,
@@ -205,5 +206,12 @@ describe('ai words', () => {
     const w = { ...ai, words: [1, 2] }
     expect(audioTexts('ai', w)).toEqual(audioTexts('ai', ai))
     expect(translatedStrings('ai', w)).toEqual(translatedStrings('ai', ai))
+  })
+})
+
+describe('avatarHint', () => {
+  it('starts with the gender of the voice', () => {
+    expect(avatarHint('uk-m', '')).toBe('a man')
+    expect(avatarHint('uk-f', '  short curly hair ')).toBe('a woman, short curly hair')
   })
 })

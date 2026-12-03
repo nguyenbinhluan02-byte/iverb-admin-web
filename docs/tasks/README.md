@@ -60,3 +60,4 @@ Mẫu: [`_TEMPLATE.md`](./_TEMPLATE.md). Mỗi task có phần FE (repo này) v�
 | [TASK-054](./TASK-054-dialogue-speak.md) | Dialogue nói: dịch câu trả lời đúng + key `dialogue_speak_pass` (BE TASK-092) | in-progress |
 | [TASK-055](./TASK-055-dialogue-ai-check.md) | Công tắc AI chấm câu nói trong Dialogue (`dialogue_ai_check`) | done |
 | [TASK-056](./TASK-056-dialogue-scene-image.md) | Ảnh cảnh + avatar nhân vật (Dialogue, Talk with AI; tải lên / AI) | in-progress |
+| [TASK-057](./TASK-057-avatar-gender.md) | Avatar nhân vật khớp giới tính với giọng (Generate with AI + dòng Voice) | done |
