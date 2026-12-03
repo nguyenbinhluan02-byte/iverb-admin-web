@@ -243,7 +243,8 @@ export function translatedStrings(kind: ActivityKind, c: ActivityContent): strin
   } else {
     const d = c as DialogueContent
     add(d.scenario)
-    d.turns.forEach((t) => { add(t.them); (t.why ?? []).forEach(add) })
+    // the right reply is the hint of a spoken dialogue (BE TASK-092)
+    d.turns.forEach((t) => { add(t.them); add(t.options[t.answer]); (t.why ?? []).forEach(add) })
   }
   return out
 }
