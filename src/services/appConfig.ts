@@ -22,6 +22,9 @@ export interface AppConfig {
   talk_ai_free_total: number
   talk_ai_premium_daily: number
   talk_ai_max_turns: number
+  // rewarded ad for one more conversation (BE TASK-091)
+  talk_ai_ad_enabled: number
+  talk_ai_ad_daily: number
   privacy_url: string
   terms_url: string
   latest_version: string

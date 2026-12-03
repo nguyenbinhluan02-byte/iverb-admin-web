@@ -72,6 +72,12 @@ describe('appConfigModel', () => {
     expect(parseNumberInput('', turns)).toBe(4)
     expect(free.note(0)).toBe('Off · Premium only')
     expect(free.note(1)).toBe('1 free conversation in total')
+    const ads = field('talk_ai_ad_daily') as NumberField
+    expect([ads.min, ads.max]).toEqual([0, 20])
+    expect(ads.note(0)).toBe('Off · 0 ads a day')
+    expect(ads.note(3)).toBe('Up to 3 ads per 24 h')
+    expect(fieldError(field('talk_ai_ad_enabled'), 2)).toBe('Must be on or off')
+    expect((field('talk_ai_ad_enabled') as ToggleField).note(true)).toBe('On · ad for one more conversation')
   })
 
   it('number input keeps digits and clamps', () => {

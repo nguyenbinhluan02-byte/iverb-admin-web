@@ -416,7 +416,7 @@ export function TopicEditorPage() {
               )}
             </div>
           ))}
-          <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-subtle">Free or Premium is set per item. New phrase sets 1–3 start free; a new dialogue or AI role-play starts Premium. A Premium AI role-play never opens with an ad.</p>
+          <p className="border-t border-line px-4 py-3 text-xs leading-relaxed text-subtle">Free or Premium is set per item. New phrase sets 1–3 start free; a new dialogue or AI role-play starts Premium. Premium needs a subscription (the Daily quiz trial does not unlock Topics). A Free AI role-play can be reopened with an ad once the free conversation is used; a Premium one never.</p>
         </div>
 
         {act && (
