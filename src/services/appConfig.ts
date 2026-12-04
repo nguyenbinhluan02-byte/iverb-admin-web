@@ -29,6 +29,11 @@ export interface AppConfig {
   dialogue_speak_pass: number
   // spoken dialogues checked by AI, 0/1 (BE TASK-093)
   dialogue_ai_check: number
+  // Topics tab of each CEFR level: 1 Beginner, 2 Intermediate, 3 Advanced (BE TASK-100)
+  topic_tab_a1: number
+  topic_tab_a2: number
+  topic_tab_b1: number
+  topic_tab_b2: number
   privacy_url: string
   terms_url: string
   latest_version: string

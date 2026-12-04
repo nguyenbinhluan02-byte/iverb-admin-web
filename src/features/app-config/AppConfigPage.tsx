@@ -7,6 +7,7 @@ import { type AppConfig, useAppConfig, useSaveAppConfig } from '@/services/appCo
 import {
   type ConfigField,
   type NumberField,
+  type ChoiceField,
   type ToggleField,
   type UrlField,
   type VersionField,
@@ -125,7 +126,10 @@ function FieldRow({
           </label>
           {edited && (
             <span className="rounded-full bg-brand-tint px-2 py-0.5 text-[11px] font-extrabold text-brand-deeper">
-              Edited · was {String(savedValue)}
+              Edited · was{' '}
+              {field.kind === 'choice'
+                ? (field.options.find((o) => o.value === savedValue)?.label ?? String(savedValue))
+                : String(savedValue)}
             </span>
           )}
         </span>
@@ -138,6 +142,8 @@ function FieldRow({
         <NumberControl field={field} value={Number(value)} onChange={onChange} />
       ) : field.kind === 'toggle' ? (
         <ToggleControl field={field} value={Number(value)} onChange={onChange} />
+      ) : field.kind === 'choice' ? (
+        <ChoiceControl field={field} value={Number(value)} onChange={onChange} />
       ) : field.kind === 'lines' ? (
         <LinesControl
           field={field}
@@ -155,6 +161,43 @@ function FieldRow({
       ) : (
         <UrlControl field={field} value={String(value ?? '')} onChange={onChange} />
       )}
+    </div>
+  )
+}
+
+function ChoiceControl({
+  field,
+  value,
+  onChange,
+}: {
+  field: ChoiceField
+  value: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <div
+      id={field.key}
+      role="radiogroup"
+      aria-label={field.label}
+      className="flex overflow-hidden rounded-[10px] border border-line-strong bg-card"
+    >
+      {field.options.map((o, i) => {
+        const on = o.value === value
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(o.value)}
+            className={`h-10 px-3.5 text-[13px] font-extrabold ${i ? 'border-l border-line' : ''} ${
+              on ? 'bg-brand text-white' : 'text-ink'
+            }`}
+          >
+            {o.label}
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -262,7 +305,15 @@ function LinesControl({
         rows={field.maxLines}
         placeholder={field.placeholder}
         onChange={(e) => onChange(e.target.value.replace(/\r/g, ''))}
-        onBlur={() => onChange(value.split('\n').map((l) => l.trim()).filter(Boolean).join('\n'))}
+        onBlur={() =>
+          onChange(
+            value
+              .split('\n')
+              .map((l) => l.trim())
+              .filter(Boolean)
+              .join('\n'),
+          )
+        }
         aria-invalid={!!error}
         className={`min-h-[120px] w-full resize-y rounded-[10px] border-[1.5px] bg-card px-3 py-2 text-sm leading-5 ${
           error ? 'border-red' : 'border-line-strong'

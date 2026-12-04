@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { AppConfig } from '@/services/appConfig'
 import { AppConfigPage } from './AppConfigPage'
@@ -25,6 +25,10 @@ const saved: AppConfig = {
   talk_ai_ad_daily: 3,
   dialogue_speak_pass: 60,
   dialogue_ai_check: 1,
+  topic_tab_a1: 1,
+  topic_tab_a2: 2,
+  topic_tab_b1: 3,
+  topic_tab_b2: 3,
   privacy_url: 'https://example.com/privacy',
   terms_url: 'https://example.com/terms',
   latest_version: '3.2.0',
@@ -160,5 +164,18 @@ describe('AppConfigPage', () => {
     await user.click(screen.getByRole('button', { name: 'Increase Answer trial' }))
     await user.click(screen.getByRole('button', { name: 'Decrease Answer trial' }))
     expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled()
+  })
+
+  it('Topics levels: chooses the tab of a CEFR level (TASK-058)', async () => {
+    render(<AppConfigPage />)
+    const a2 = screen.getByRole('radiogroup', { name: 'A2 topics' })
+    const beginner = within(a2).getByRole('radio', { name: 'Beginner' })
+    expect(within(a2).getByRole('radio', { name: 'Intermediate' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await userEvent.click(beginner)
+    expect(beginner).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByText(/Edited · was\s+Intermediate/)).toBeInTheDocument()
   })
 })
