@@ -47,7 +47,9 @@ describe('appConfigModel', () => {
       'Off · premium and trial only',
     )
     expect((field('free_can_reply') as ToggleField).note(true)).toBe('On · everyone signed in')
-    expect((field('reply_push_window_minutes') as NumberField).note(0)).toBe('A push for every reply')
+    expect((field('reply_push_window_minutes') as NumberField).note(0)).toBe(
+      'A push for every reply',
+    )
     expect((field('reply_push_window_minutes') as NumberField).note(15)).toBe(
       'At most one push per answer every 15 minutes',
     )
@@ -62,11 +64,23 @@ describe('appConfigModel', () => {
     )
   })
 
+  it('Topics levels: 4 choice fields, values 1–3 (TASK-058)', () => {
+    for (const key of ['topic_tab_a1', 'topic_tab_a2', 'topic_tab_b1', 'topic_tab_b2'] as const) {
+      const f = field(key)
+      expect(f.kind).toBe('choice')
+      expect(fieldError(f, 1)).toBe('')
+      expect(fieldError(f, 3)).toBe('')
+      expect(fieldError(f, 4)).toBe('Choose one of the options')
+    }
+  })
+
   it('Talk with AI: server ranges (TASK-052)', () => {
     const free = field('talk_ai_free_total') as NumberField
     const daily = field('talk_ai_premium_daily') as NumberField
     const turns = field('talk_ai_max_turns') as NumberField
-    expect([free.min, free.max, daily.min, daily.max, turns.min, turns.max]).toEqual([0, 20, 1, 100, 4, 30])
+    expect([free.min, free.max, daily.min, daily.max, turns.min, turns.max]).toEqual([
+      0, 20, 1, 100, 4, 30,
+    ])
     expect(fieldError(field('talk_ai_enabled'), 1)).toBe('')
     expect(fieldError(daily, 0)).toBe('Use a number from 1 to 100')
     expect(parseNumberInput('', turns)).toBe(4)
@@ -77,7 +91,9 @@ describe('appConfigModel', () => {
     expect(ads.note(0)).toBe('Off · 0 ads a day')
     expect(ads.note(3)).toBe('Up to 3 ads per 24 h')
     expect(fieldError(field('talk_ai_ad_enabled'), 2)).toBe('Must be on or off')
-    expect((field('talk_ai_ad_enabled') as ToggleField).note(true)).toBe('On · ad for one more conversation')
+    expect((field('talk_ai_ad_enabled') as ToggleField).note(true)).toBe(
+      'On · ad for one more conversation',
+    )
   })
 
   it('dialogue speak pass: server range (TASK-054)', () => {

@@ -43,7 +43,14 @@ export interface LinesField extends FieldBase {
   placeholder: string
 }
 
-export type ConfigField = NumberField | UrlField | ToggleField | VersionField | LinesField
+/** One of a few int values, shown as a segmented control (TASK-058). */
+export interface ChoiceField extends FieldBase {
+  kind: 'choice'
+  options: { value: number; label: string }[]
+}
+
+export type ConfigField =
+  NumberField | UrlField | ToggleField | VersionField | LinesField | ChoiceField
 
 export interface ConfigGroup {
   title: string
@@ -56,6 +63,12 @@ export const ordinal = (n: number) => {
   if (tens >= 11 && tens <= 13) return `${n}th`
   return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`
 }
+
+export const LEVEL_TABS = [
+  { value: 1, label: 'Beginner' },
+  { value: 2, label: 'Intermediate' },
+  { value: 3, label: 'Advanced' },
+]
 
 const plural = (one: string, many: string) => (n: number) => (n === 1 ? one : many)
 
@@ -201,6 +214,18 @@ export const GROUPS: ConfigGroup[] = [
     ],
   },
   {
+    // TASK-058 (BE TASK-100): Topics screen filters by level tab; each topic has a CEFR level
+    title: 'Topics levels',
+    sub: 'The Topics screen filters by All · Beginner · Intermediate · Advanced. Choose the tab for each CEFR level of a topic. Topics without a level are only in All.',
+    fields: (['a1', 'a2', 'b1', 'b2'] as const).map((l): ChoiceField => ({
+      kind: 'choice',
+      key: `topic_tab_${l}`,
+      label: `${l.toUpperCase()} topics`,
+      help: `Tab that shows the ${l.toUpperCase()} topics.`,
+      options: LEVEL_TABS,
+    })),
+  },
+  {
     // TASK-054 (BE TASK-092): spoken Topics dialogues
     title: 'Topics dialogue',
     sub: 'Learners say each reply out loud.',
@@ -221,7 +246,8 @@ export const GROUPS: ConfigGroup[] = [
         min: 30,
         max: 100,
         unit: () => '%',
-        note: (n) => (n === 100 ? 'Every word of the reply' : `At least ${n}% of the reply’s words`),
+        note: (n) =>
+          n === 100 ? 'Every word of the reply' : `At least ${n}% of the reply’s words`,
       },
     ],
   },
@@ -246,7 +272,9 @@ export const GROUPS: ConfigGroup[] = [
         max: 20,
         unit: plural('conversation', 'conversations'),
         note: (n) =>
-          n === 0 ? 'Off · Premium only' : `${n} free ${n === 1 ? 'conversation' : 'conversations'} in total`,
+          n === 0
+            ? 'Off · Premium only'
+            : `${n} free ${n === 1 ? 'conversation' : 'conversations'} in total`,
       },
       {
         kind: 'number',
@@ -284,7 +312,8 @@ export const GROUPS: ConfigGroup[] = [
         min: 0,
         max: 20,
         unit: plural('ad', 'ads'),
-        note: (n) => (n === 0 ? 'Off · 0 ads a day' : `Up to ${n} ${n === 1 ? 'ad' : 'ads'} per 24 h`),
+        note: (n) =>
+          n === 0 ? 'Off · 0 ads a day' : `Up to ${n} ${n === 1 ? 'ad' : 'ads'} per 24 h`,
       },
     ],
   },
@@ -388,6 +417,8 @@ export function fieldError(
   values?: Partial<AppConfig>,
 ): string {
   if (field.kind === 'toggle') return value === 0 || value === 1 ? '' : 'Must be on or off'
+  if (field.kind === 'choice')
+    return field.options.some((o) => o.value === value) ? '' : 'Choose one of the options'
   if (field.kind === 'lines') {
     if (typeof value !== 'string') return 'Must be text'
     const lines = value.split('\n')
