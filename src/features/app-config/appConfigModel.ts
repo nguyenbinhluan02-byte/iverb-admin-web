@@ -267,7 +267,7 @@ export const GROUPS: ConfigGroup[] = [
         kind: 'number',
         key: 'talk_ai_free_total',
         label: 'Free users: AI conversations in total (ever)',
-        help: 'Conversations a signed-in user without Premium (Daily quiz trial included) can have, ever. Premium role-plays stay locked for them.',
+        help: 'Conversations a signed-in user without Premium (Daily quiz trial included) can have, ever. Every AI role-play is Premium; these free conversations open any of them.',
         min: 0,
         max: 20,
         unit: plural('conversation', 'conversations'),
@@ -301,7 +301,7 @@ export const GROUPS: ConfigGroup[] = [
         kind: 'toggle',
         key: 'talk_ai_ad_enabled',
         label: 'Free users can watch an ad for one more AI conversation',
-        help: 'When the free conversations are used up. Only on Free role-plays: a Premium role-play never opens with an ad.',
+        help: 'When the free conversations are used up, an ad opens one more conversation on any role-play. When the ads for the day are used up, only Upgrade to Premium is shown.',
         note: (on) => (on ? 'On · ad for one more conversation' : 'Off · no ads for Talk with AI'),
       },
       {
