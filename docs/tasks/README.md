@@ -63,3 +63,4 @@ Mẫu: [`_TEMPLATE.md`](./_TEMPLATE.md). Mỗi task có phần FE (repo này) v�
 | [TASK-057](./TASK-057-avatar-gender.md) | Avatar nhân vật khớp giới tính với giọng (Generate with AI + dòng Voice) | done |
 | [TASK-058](./TASK-058-topic-level-tabs.md) | App config: chọn tab Beginner / Intermediate / Advanced cho từng level CEFR | in-progress |
 | [TASK-059](./TASK-059-ai-always-premium.md) | Talk with AI luôn Premium: ẩn công tắc Free/Premium, sửa mô tả config | done |
+| [TASK-060](./TASK-060-talk-ai-ad-period.md) | Talk with AI: chọn số quảng cáo + chu kỳ ngày / tuần / tháng / cả đời | in-progress |

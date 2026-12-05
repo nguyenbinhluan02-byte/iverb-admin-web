@@ -4,6 +4,7 @@ import {
   ordinal,
   parseNumberInput,
   saveLabel,
+  type ChoiceField,
   type NumberField,
   type ToggleField,
 } from './appConfigModel'
@@ -88,8 +89,13 @@ describe('appConfigModel', () => {
     expect(free.note(1)).toBe('1 free conversation in total')
     const ads = field('talk_ai_ad_daily') as NumberField
     expect([ads.min, ads.max]).toEqual([0, 20])
-    expect(ads.note(0)).toBe('Off · 0 ads a day')
-    expect(ads.note(3)).toBe('Up to 3 ads per 24 h')
+    expect(ads.note(0)).toBe('Off · no ads')
+    expect(ads.note(1)).toBe('Up to 1 ad in each period')
+    expect(ads.note(3)).toBe('Up to 3 ads in each period')
+    const period = field('talk_ai_ad_period') as ChoiceField
+    expect(period.kind).toBe('choice')
+    expect(period.options.map((o) => o.value)).toEqual([1, 2, 3, 0])
+    expect(fieldError(period, 0)).toBe('')
     expect(fieldError(field('talk_ai_ad_enabled'), 2)).toBe('Must be on or off')
     expect((field('talk_ai_ad_enabled') as ToggleField).note(true)).toBe(
       'On · ad for one more conversation',

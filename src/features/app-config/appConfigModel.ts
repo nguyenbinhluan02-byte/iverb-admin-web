@@ -70,6 +70,14 @@ export const LEVEL_TABS = [
   { value: 3, label: 'Advanced' },
 ]
 
+// Talk with AI ad period (BE TASK-107): UTC calendar, or never starts again
+export const AD_PERIODS = [
+  { value: 1, label: 'Day' },
+  { value: 2, label: 'Week' },
+  { value: 3, label: 'Month' },
+  { value: 0, label: 'Lifetime' },
+]
+
 const plural = (one: string, many: string) => (n: number) => (n === 1 ? one : many)
 
 const adNote = (every: (n: number) => string) => (n: number) =>
@@ -301,19 +309,27 @@ export const GROUPS: ConfigGroup[] = [
         kind: 'toggle',
         key: 'talk_ai_ad_enabled',
         label: 'Free users can watch an ad for one more AI conversation',
-        help: 'When the free conversations are used up, an ad opens one more conversation on any role-play. When the ads for the day are used up, only Upgrade to Premium is shown.',
+        help: 'When the free conversations are used up, an ad opens one more conversation on any role-play. When the ads of the period are used up, only Upgrade to Premium is shown.',
         note: (on) => (on ? 'On · ad for one more conversation' : 'Off · no ads for Talk with AI'),
+      },
+      // TASK-060 (BE TASK-107): how many ads over what period (UTC calendar)
+      {
+        kind: 'choice',
+        key: 'talk_ai_ad_period',
+        label: 'Talk with AI ads: period',
+        help: 'The ad count starts again each day at 00:00, each Monday or on the 1st of the month (UTC). Lifetime: it never starts again.',
+        options: AD_PERIODS,
       },
       {
         kind: 'number',
         key: 'talk_ai_ad_daily',
-        label: 'Ads per 24 h for Talk with AI',
-        help: 'Its own count, not shared with lesson ads.',
+        label: 'Talk with AI ads per period',
+        help: 'Its own count, not shared with lesson ads. The app says “today”, “this week”, “this month” or nothing for lifetime.',
         min: 0,
         max: 20,
         unit: plural('ad', 'ads'),
         note: (n) =>
-          n === 0 ? 'Off · 0 ads a day' : `Up to ${n} ${n === 1 ? 'ad' : 'ads'} per 24 h`,
+          n === 0 ? 'Off · no ads' : `Up to ${n} ${n === 1 ? 'ad' : 'ads'} in each period`,
       },
     ],
   },

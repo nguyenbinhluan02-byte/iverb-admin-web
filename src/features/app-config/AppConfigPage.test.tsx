@@ -23,6 +23,7 @@ const saved: AppConfig = {
   talk_ai_max_turns: 16,
   talk_ai_ad_enabled: 1,
   talk_ai_ad_daily: 3,
+  talk_ai_ad_period: 1,
   dialogue_speak_pass: 60,
   dialogue_ai_check: 1,
   topic_tab_a1: 1,
